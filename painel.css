@@ -118,3 +118,15 @@ details.more[open] summary span::after{content:"fechar ▴"}
 .player .l{font-size:12px;opacity:.7}
 .player audio{width:100%}
 .player .lnk{align-self:flex-start;background:none;border:0;color:#ff9b9b;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+
+/* Análise de voz */
+.voz{background:var(--card,#232529);border-radius:12px;padding:14px 16px;margin-bottom:14px;border:1px solid #ffffff12}
+.vz-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.vz-h b{font-size:15px}.vz-h small{color:var(--mut,#9aa0a6);font-size:12px}
+.vz-l,.voz .l{font-size:11px;color:var(--mut,#9aa0a6);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.vz-bar{display:flex;height:28px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:600;margin-bottom:12px;background:#3a8dde}
+.vz-bar span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;color:#fff}.vz-s{background:#ff6a13}.vz-c{flex:1;justify-content:flex-end;background:#3a8dde}
+.vz-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vz-t{background:#ffffff08;border-radius:10px;padding:10px 12px;min-width:0}.vz-t .v{font-size:18px;font-weight:700}.vz-t .v span{font-size:12px;font-weight:500;color:var(--mut,#9aa0a6)}
+.vz-t small{display:block;color:var(--mut,#9aa0a6);font-size:11.5px;line-height:1.35;margin-top:2px}.vz-t.warn .v{color:#ffb020}
+.vz-tom{margin-top:12px}.vz-tom .tx{white-space:pre-line;line-height:1.5}.voz .mut{color:var(--mut,#9aa0a6)}
+@media (max-width:1000px){.vz-g{grid-template-columns:repeat(2,1fr)}}

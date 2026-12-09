@@ -114,6 +114,27 @@ function chatHtml(t) {
 }
 const bubbles = r => `<div class="mu">${esc(r.pergunta)}</div><div class="ma">${chatHtml(r.resposta)}${(r.fontes || []).length ? `<div class="src">${r.fontes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.url)}">[${f.n}] ${esc(f.titulo)}</a>`).join('')}</div>` : ''}</div>`;
 
+// Análise de voz (app de PC): medida no áudio de cada canal (microfone = SDR, som do computador = cliente).
+function vozHtml(c) {
+  const v = c.voz; if (!v) return '';
+  const n = x => x == null || x === '' || isNaN(Number(x)) ? null : Number(x);
+  const mmss = s => { s = Math.round(s || 0); return s >= 60 ? `${Math.floor(s / 60)}min${String(s % 60).padStart(2, '0')}` : `${s} s`; };
+  const sdr = n(v.talkRatioSdr), cli = n(v.talkRatioCliente);
+  const fala = sdr == null ? '' : `<div class="vz-bar"><span class="vz-s" style="width:${Math.max(4, Math.min(96, sdr))}%">Você ${sdr}%</span><span class="vz-c">Cliente ${cli}%</span></div>`;
+  const tile = (l, val, sub, cls = '') => `<div class="vz-t ${cls}"><div class="l">${l}</div><div class="v">${val}</div>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const mono = n(v.monologos), resp = n(v.respostaMediaSeg), ppm = n(v.ppm);
+  const tiles = [
+    tile('Interrupções', `${n(v.interrupcoesSdr) ?? '–'} <span>você</span> · ${n(v.interrupcoesCliente) ?? '–'} <span>cliente</span>`, 'falas por cima por mais de 0,5 s', n(v.interrupcoesSdr) > 3 ? 'warn' : ''),
+    tile('Monólogos', mono == null ? '–' : String(mono), `você falando mais de 1 min seguido${n(v.maiorMonologoSeg) ? ' · maior: ' + mmss(v.maiorMonologoSeg) : ''}`, mono > 0 ? 'warn' : ''),
+    tile('Tempo de resposta', resp == null ? '–' : String(resp).replace('.', ',') + ' s', 'média até você responder o cliente'),
+    tile('Ritmo', ppm == null ? '–' : ppm + ' <span>palavras/min</span>', ppm == null ? 'fala insuficiente para medir' : ppm > 170 ? 'rápido: desacelere' : ppm < 110 ? 'lento' : 'ritmo confortável', ppm > 170 ? 'warn' : '')
+  ].join('');
+  const tom = v.tom ? `<div class="vz-tom"><div class="l">Tom de voz (IA ouviu a gravação)</div><div class="tx">${esc(v.tom)}</div></div>` : v.tomErro ? `<div class="vz-tom"><div class="l">Tom de voz</div><div class="tx mut">${esc(v.tomErro)}</div></div>` : `<div class="vz-tom"><div class="l">Tom de voz</div><div class="tx mut">Avaliando o tom de voz…</div></div>`;
+  return `<div class="voz"><div class="vz-h"><b>Análise de voz</b><small>medida no áudio de cada canal</small></div>
+    <div class="vz-l">Quem falou mais</div>${fala || '<div class="tx mut">Sem fala detectada.</div>'}
+    <div class="vz-g">${tiles}</div>${tom}</div>`;
+}
+
 function stageCards(f) {
   return `<div class="flow">${ORDEM.map(et => {
     const e = ((f && f.etapas) || []).find(x => x.etapa === et) || ((f && f.etapas) || []).find(x => norm(x.etapa).includes(norm(ETAPA_CURTA[et]).slice(0, 6)));
@@ -154,7 +175,7 @@ Próximos passos: ${esc(lst(a.proximos_passos))}</div>` : ''}
 }
 
 async function detail(c) {
-  const sig = c ? JSON.stringify([c.status, c.etapa, c.erro, c.titulo, c.agendou, c.agendouManual, !!c.feedback, (c.chatIA || []).length, (c.falas || []).length]) : '';
+  const sig = c ? JSON.stringify([c.status, c.etapa, c.erro, c.titulo, c.agendou, c.agendouManual, !!c.feedback, (c.chatIA || []).length, (c.falas || []).length, JSON.stringify(c.voz || null)]) : '';
   if (c && c.id === renderedId && sig === renderedSig) return;
   const mesma = c && c.id === renderedId;
   const keep = mesma ? { q: $('cIn') && $('cIn').value, open: $('dMore') && $('dMore').open, foco: document.activeElement && document.activeElement.id === 'cIn', scroll: $('det').scrollTop } : null;
@@ -184,6 +205,7 @@ async function detail(c) {
     ${treinar(f)}
     <div class="grid">${CHECK.map(([k, l]) => `<div class="ck ${cl[k] ? '' : 'p'}"><div class="l">${cl[k] ? '✓' : '○'} ${l}</div><div class="v">${esc(cl[k] || 'não perguntado')}</div></div>`).join('')}</div>
     ${f ? stageCards(f) : ''}
+    ${vozHtml(c)}
     ${detalhado(c)}
     <div class="chat"><div class="l">Converse sobre essa ligação</div>
       <div class="msgs" id="msgs">${(c.chatIA || []).map(bubbles).join('')}</div>

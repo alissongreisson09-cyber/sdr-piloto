@@ -1,0 +1,64 @@
+// Login (Supabase Auth), criar senha pelo convite, boas-vindas com vídeo e downloads; depois carrega o painel.
+import { sb } from './lib/sb.js';
+const $ = id => document.getElementById(id);
+const VIDEO_URL = ''; // link do vídeo (YouTube embed) quando estiver pronto
+const EXT_ARQ = 'SDR-Piloto-Extensao.zip';
+const tipoUrl = /type=(invite|recovery)/.exec(location.hash + location.search);
+let modo = tipoUrl ? 'senha' : 'entrar', painelOk = false;
+
+function msg(t, ok) { $('aM').textContent = t || ''; $('aM').classList.toggle('ok', !!ok); }
+function tela(m) {
+  modo = m; $('auth').classList.remove('hidden'); $('app').classList.add('hidden');
+  const senha = m === 'senha';
+  $('aT').textContent = senha ? 'Crie sua senha' : 'Entrar';
+  $('aE').classList.toggle('hidden', senha); $('aP2').classList.toggle('hidden', !senha);
+  $('aP').placeholder = senha ? 'Nova senha (mín. 8 caracteres)' : 'Senha';
+  $('aB').textContent = senha ? 'Salvar senha e entrar' : 'Entrar';
+  $('aEsq').classList.toggle('hidden', senha);
+}
+async function abrirPainel(user) {
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('who').textContent = user.email;
+  if (location.hash.includes('access_token') || location.hash.includes('type=')) history.replaceState(null, '', location.pathname);
+  if (!painelOk) { painelOk = true; await import('./painel.js'); }
+  if (!localStorage.getItem('bv:' + user.id)) boasVindas(user);
+}
+function boasVindas(user) {
+  if (VIDEO_URL) $('vid').innerHTML = `<iframe src="${VIDEO_URL}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+  $('bv').classList.remove('hidden');
+  $('bvOk').onclick = () => { $('bv').classList.add('hidden'); if (user) localStorage.setItem('bv:' + user.id, '1'); const f = $('vid').querySelector('iframe'); if (f) f.src = f.src; };
+}
+document.addEventListener('click', e => { const it = e.target.closest && e.target.closest('#list .it'); if (it && !e.target.closest('.trash')) { document.body.classList.add('det'); scrollTo(0, 0); } });
+$('bVoltar').onclick = () => document.body.classList.remove('det');
+$('bBaixar').onclick = () => boasVindas(null);
+$('dExt').onclick = async () => {
+  const { data, error } = await sb.storage.from('downloads').createSignedUrl(EXT_ARQ, 300, { download: true });
+  if (error) { alert('A extensão ainda não está disponível para download.'); return; }
+  location.href = data.signedUrl;
+};
+$('bSair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('aEsq').onclick = async () => {
+  const email = $('aE').value.trim(); if (!email) { msg('Digite seu e-mail primeiro.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  msg(error ? 'Não consegui enviar: ' + error.message : 'Enviamos um link para criar uma nova senha no seu e-mail.', !error);
+};
+$('aF').onsubmit = async e => {
+  e.preventDefault(); msg(''); $('aB').disabled = true;
+  try {
+    if (modo === 'senha') {
+      const p = $('aP').value; if (p.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+      if (p !== $('aP2').value) throw new Error('As senhas não são iguais.');
+      const { data, error } = await sb.auth.updateUser({ password: p }); if (error) throw error;
+      await abrirPainel(data.user);
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email: $('aE').value.trim(), password: $('aP').value });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
+      await abrirPainel(data.user);
+    }
+  } catch (err) { msg(err.message); } finally { $('aB').disabled = false; }
+};
+sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') tela('senha'); });
+const { data } = await sb.auth.getSession();
+if (data.session && modo !== 'senha') abrirPainel(data.session.user);
+else if (data.session && modo === 'senha') tela('senha');
+else tela(modo === 'senha' ? 'entrar' : 'entrar');

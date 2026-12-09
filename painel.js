@@ -209,7 +209,7 @@ async function detail(c) {
   }
   const busy = async (b, fn) => { const t = b.innerHTML; b.disabled = true; try { await fn(); } catch (e) { toast(e.message, 5000); } finally { b.disabled = false; b.innerHTML = t; } };
   if ($('bRec')) $('bRec').onclick = () => busy($('bRec'), async () => { const n = await api.call('rec:download', id); toast("Gravação baixada."); });
-  if ($('bFb')) $('bFb').onclick = () => busy($('bFb'), async () => { if (!c.feedback) $('bFb').textContent = 'Gerando feedback…'; await api.call('calls:feedbackFile', id); toast('Feedback salvo em Downloads › GrowthCopilot SDR.'); if (!c.feedback) load(); });
+  if ($('bFb')) $('bFb').onclick = () => busy($('bFb'), async () => { if (!c.feedback) $('bFb').textContent = 'Gerando feedback…'; await api.call('calls:feedbackFile', id); toast('Feedback salvo em Downloads › Coach-SDR.'); if (!c.feedback) load(); });
   if ($('bCl')) $('bCl').onclick = () => busy($('bCl'), async () => { await navigator.clipboard.writeText(await api.call('calls:closer', id)); toast('Resumo copiado. É só colar no CRM ou mandar pro closer.'); });
   if ($('aS')) { $('aS').onclick = () => setAg(id, true); $('aN').onclick = () => setAg(id, false); }
   if ($('cF')) $('cF').onsubmit = async e => {

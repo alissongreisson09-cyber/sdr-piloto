@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDR Piloto · Painel</title>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SDR Piloto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<!-- Entrar / criar senha -->
+<div id="auth" class="auth hidden">
+  <form class="abox" id="aF">
+    <div class="alogo"><span class="logo">S</span><b>SDR Piloto</b></div>
+    <h2 id="aT">Entrar</h2>
+    <p class="amsg" id="aM"></p>
+    <input id="aE" type="email" placeholder="Seu e-mail" autocomplete="email">
+    <input id="aP" type="password" placeholder="Senha" autocomplete="current-password">
+    <input id="aP2" type="password" placeholder="Repita a senha" autocomplete="new-password" class="hidden">
+    <button class="btn p" id="aB" type="submit">Entrar</button>
+    <button class="lnk" id="aEsq" type="button">Esqueci minha senha</button>
+    <p class="anota">O acesso é por convite. Se você ainda não tem conta, peça para quem te indicou.</p>
+  </form>
+</div>
+
+<!-- Painel -->
+<div id="app" class="hidden">
+<header class="top">
+  <span class="logo">S</span>
+  <div class="brand"><b>SDR Piloto</b><small id="who">Painel</small></div>
+  <input id="q" type="search" placeholder="Buscar cliente, dor, cargo…" autocomplete="off">
+  <button class="btn" id="bBaixar">Baixar extensão e app</button>
+  <button class="btn" id="bSair">Sair</button>
+</header>
+<div class="wrap">
+  <aside id="side">
+    <div class="week" id="week"></div>
+    <div id="list"></div>
+    <div class="hide" id="hidden"></div>
+  </aside>
+  <button class="voltar" id="bVoltar">← Ligações</button>
+  <main id="det"></main>
+</div>
+</div>
+
+<!-- Boas-vindas: vídeo + downloads -->
+<div id="bv" class="modal hidden"><div class="box bvbox">
+  <div class="mt">Bem-vindo ao SDR Piloto</div>
+  <div class="video" id="vid"><div class="vph">Vídeo de apresentação em breve</div></div>
+  <div class="dls">
+    <div class="dl"><b>Extensão para o Chrome</b><small>Copiloto ao vivo nas ligações do discador no navegador.</small><button class="btn p" id="dExt">Baixar extensão</button></div>
+    <div class="dl"><b>App para Windows</b><small>Para ligações fora do navegador, com análise de voz.</small><button class="btn" disabled>Em breve</button></div>
+  </div>
+  <details class="como"><summary>Como instalar a extensão</summary><ol>
+    <li>Descompacte o arquivo baixado numa pasta fixa (não apague depois).</li>
+    <li>No Chrome, abra chrome://extensions e ligue o Modo do desenvolvedor.</li>
+    <li>Clique em "Carregar sem compactação" e escolha a pasta.</li>
+    <li>Abra a extensão, clique em "Conectar ao Painel" e entre com o mesmo e-mail e senha daqui.</li></ol></details>
+  <div class="mact"><button class="btn p" id="bvOk">Ir para o painel</button></div>
+</div></div>
+
+<div id="modal" class="modal hidden"><div class="box"><div class="mt" id="mT"></div><div class="mb" id="mB"></div><div class="mact"><button class="btn" id="mNo">Cancelar</button><button class="btn danger" id="mYes">Excluir</button></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="boot.js"></script>
+</body>
+</html>

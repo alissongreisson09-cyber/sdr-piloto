@@ -61,4 +61,9 @@ sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') tela('sen
 const { data } = await sb.auth.getSession();
 if (data.session && modo !== 'senha') abrirPainel(data.session.user);
 else if (data.session && modo === 'senha') tela('senha');
-else tela(modo === 'senha' ? 'entrar' : 'entrar');
+else {
+  tela('entrar');
+  const erro = /error_description=([^&]+)/.exec(location.hash + location.search);
+  if (erro) { msg('Esse link de convite expirou ou já foi usado. Peça um convite novo.'); history.replaceState(null, '', location.pathname); }
+  else msg('Primeira vez? Abra o link do convite no seu e-mail para criar sua senha.', true);
+}

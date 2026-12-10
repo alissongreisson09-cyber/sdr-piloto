@@ -1,0 +1,24 @@
+/* Coach-SDR · marca azul (v2). Camada carregada por último em app, extensão e Painel. */
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/Barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/Barlow-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/Barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/Barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-800.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-800i.woff2) format('woff2')}
+:root{
+  --c-ink:#05070D;--c-bg:#070A12;--c-s1:#0D1322;--c-s2:#141C2F;--c-line:#1F2A42;
+  --c-blue:#1F6BFF;--c-blue-hi:#3D8BFF;--c-blue-deep:#0A3FD1;--c-ice:#CFE0FF;--c-txt:#F3F6FC;--c-mut:#8C99B5;
+  --or:var(--c-blue);--bg:var(--c-bg);--panel:var(--c-s1);--panel2:var(--c-s2);--line:var(--c-line);--txt:var(--c-txt);--mut:var(--c-mut);
+  --blue:var(--c-blue);--blue2:var(--c-blue-deep);--card:var(--c-s1);--ln:var(--c-line)
+}
+html,body{font-family:'Barlow',"Segoe UI",system-ui,sans-serif}
+.logo{background:url(logo.svg) center/cover no-repeat!important;color:transparent!important;font-size:0!important;border-radius:24%!important}
+.logo *{display:none!important}
+.brand b,.alogo b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:1.18em}
+h1,h2,.mt{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.02em}
+.btn.p,button.p{background:var(--c-blue)!important;color:#fff!important}
+.btn.p:hover{background:var(--c-blue-hi)!important}
+::selection{background:var(--c-blue);color:#fff}
+.brand>div{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:1.12em;line-height:1.05}
+.brand>div small{font-family:'Barlow',sans-serif;font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;color:var(--mut)}

@@ -3,72 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coach-SDR · Painel</title>
-<link rel="stylesheet" href="painel.css">
-<link rel="stylesheet" href="web.css">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17181b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Coach-SDR">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-180.png">
+<title>Coach-SDR · Copiloto de ligações para SDRs</title>
+<meta name="description" content="Copiloto ao vivo com SPIN e objeções, feedback pós-ligação, análise de voz e resgate de oportunidade com o contexto do CRM.">
+<meta name="theme-color" content="#05070D">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:title" content="Coach-SDR · Copiloto de ligações para SDRs">
+<meta property="og:image" content="midia/poster.jpg">
+<script>/* links de convite/recuperação de senha caem aqui: manda para o Painel com o token */
+if (/access_token|type=(invite|recovery|signup)|error_description/.test(location.hash + location.search)) location.replace('painel.html' + location.search + location.hash);</script>
+<link rel="stylesheet" href="marca/marca.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<!-- Entrar / criar senha -->
-<div id="auth" class="auth hidden">
-  <form class="abox" id="aF">
-    <div class="alogo"><span class="logo">S</span><b>Coach-SDR</b></div>
-    <h2 id="aT">Entrar</h2>
-    <p class="amsg" id="aM"></p>
-    <input id="aE" type="email" placeholder="Seu e-mail" autocomplete="email">
-    <input id="aP" type="password" placeholder="Senha" autocomplete="current-password">
-    <input id="aP2" type="password" placeholder="Repita a senha" autocomplete="new-password" class="hidden">
-    <button class="btn p" id="aB" type="submit">Entrar</button>
-    <button class="lnk" id="aEsq" type="button">Esqueci minha senha</button>
-    <p class="anota">O acesso é por convite. Se você ainda não tem conta, peça para quem te indicou.</p>
-  </form>
-</div>
-
-<!-- Painel -->
-<div id="app" class="hidden">
-<header class="top">
-  <span class="logo">S</span>
-  <div class="brand"><b>Coach-SDR</b><small id="who">Painel</small></div>
-  <input id="q" type="search" placeholder="Buscar cliente, dor, cargo…" autocomplete="off">
-  <button class="btn" id="bBaixar">Baixar extensão e app</button>
-  <button class="btn" id="bSair">Sair</button>
+<header class="nav">
+  <a class="wm" href="./"><img src="marca/logo.svg" alt=""><span>COACH-<em>SDR</em></span></a>
+  <nav><a href="#funcionalidades">Funcionalidades</a><a href="#video">Vídeo</a><a href="#como">Como funciona</a></nav>
+  <a class="ent" href="painel.html">Entrar</a>
+  <a class="cta sm" href="painel.html?criar=1">Criar conta</a>
 </header>
-<div class="wrap">
-  <aside id="side">
-    <div class="week" id="week"></div>
-    <div id="list"></div>
-    <div class="hide" id="hidden"></div>
-  </aside>
-  <button class="voltar" id="bVoltar">← Ligações</button>
-  <main id="det"></main>
-</div>
-</div>
 
-<!-- Boas-vindas: vídeo + downloads -->
-<div id="bv" class="modal hidden"><div class="box bvbox">
-  <div class="mt">Bem-vindo ao Coach-SDR</div>
-  <div class="video" id="vid"><div class="vph">Vídeo de apresentação em breve</div></div>
-  <div class="dls">
-    <div class="dl"><b>Extensão para o Chrome</b><small>Copiloto ao vivo nas ligações do discador no navegador.</small><button class="btn p" id="dExt">Baixar extensão</button></div>
-    <div class="dl"><b>App de PC (Windows e Mac)</b><small>Para qualquer ligação (GS Engage, WhatsApp, Meet, softphone), com análise de voz.</small><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn p" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Windows.zip">Windows</a><a class="btn" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-AppleSilicon.zip">Mac (M1–M4)</a><a class="btn" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-Intel.zip">Mac Intel</a></div></div>
+<section class="hero">
+  <div class="hx">
+    <span class="kick">Copiloto de IA para SDRs</span>
+    <h1>Cada ligação<br><em>vira reunião.</em></h1>
+    <p>O Coach-SDR ouve a ligação com você, diz a próxima pergunta SPIN na hora, rebate a objeção e, quando você desliga, entrega o feedback com nota e análise da sua voz.</p>
+    <div class="ctas"><a class="cta" href="painel.html?criar=1">Criar conta grátis</a><a class="ghost" href="#video">▶ Ver o vídeo (1 min)</a></div>
+    <ul class="proof"><li>Windows e Mac</li><li>Funciona com GS Engage, WhatsApp, Meet e softphone</li><li>Extensão do Chrome opcional</li></ul>
   </div>
-  <details class="como"><summary>Como instalar o app de PC</summary><ol><li>Windows: descompacte o zip numa pasta fixa e abra Coach-SDR.exe. Se aparecer "O Windows protegeu o computador", clique em Mais informações › Executar assim mesmo.</li><li>Mac: descompacte e arraste o Coach-SDR para Aplicativos. Na primeira vez, clique com o botão direito › Abrir (ou Ajustes › Privacidade e Segurança › Abrir Mesmo Assim). Permita Microfone e Gravação de Tela/Áudio do Sistema.</li><li>No app, clique em "Conectar ao Painel" e entre com o mesmo e-mail e senha daqui.</li></ol></details>
-  <details class="como"><summary>Como instalar a extensão</summary><ol>
-    <li>Descompacte o arquivo baixado numa pasta fixa (não apague depois).</li>
-    <li>No Chrome, abra chrome://extensions e ligue o Modo do desenvolvedor.</li>
-    <li>Clique em "Carregar sem compactação" e escolha a pasta.</li>
-    <li>Abra a extensão, clique em "Conectar ao Painel" e entre com o mesmo e-mail e senha daqui.</li></ol></details>
-  <div class="mact"><button class="btn p" id="bvOk">Ir para o painel</button></div>
-</div></div>
+  <div class="hv"><img src="midia/app-lateral.png" alt="App Coach-SDR acoplado na lateral da tela durante uma ligação"><img class="cardimg" src="midia/app-cartao.png" alt="Cartão compacto com a etapa SPIN e o que falta confirmar"></div>
+</section>
 
-<div id="modal" class="modal hidden"><div class="box"><div class="mt" id="mT"></div><div class="mb" id="mB"></div><div class="mact"><button class="btn" id="mNo">Cancelar</button><button class="btn danger" id="mYes">Excluir</button></div></div></div>
-<div id="toast" class="toast hidden"></div>
-<script type="module" src="boot.js"></script>
+<section class="strip"><span>SPIN AO VIVO</span><span>OBJEÇÕES</span><span>FEEDBACK COM NOTA</span><span>ANÁLISE DE VOZ</span><span>CONTEXTO DO CRM</span><span>PAINEL NA NUVEM</span></section>
+
+<section id="funcionalidades" class="sec">
+  <h2>Tudo o que um SDR precisa <em>durante e depois</em> da ligação.</h2>
+  <div class="grid">
+    <article class="f big"><b>01</b><h3>Copiloto ao vivo: SPIN e objeções</h3><p>A IA transcreve você e o lead em tempo real, mostra em que etapa da qualificação você está (Situação, Problema, Implicação, Necessidade) e sugere a próxima pergunta com o porquê. Quando o lead objeta, a resposta aparece na tela.</p></article>
+    <article class="f"><b>02</b><h3>Feedback pós-ligação</h3><p>Ao desligar, você recebe nota, pontos fortes e o que ajustar, no modelo de qualificação Igor Mello com SPIN: abertura, investigação, demonstração de capacidade e compromisso.</p></article>
+    <article class="f"><b>03</b><h3>Análise de voz</h3><p>Ritmo, tempo de fala seu e do lead, pausas e energia. Você ouve a gravação e vê onde a conversa ganhou ou perdeu força.</p></article>
+    <article class="f"><b>04</b><h3>Resgate de oportunidade</h3><p>Cole as anotações do CRM (última qualificação, no-show, e-mails) e a IA resume o que já foi descoberto e diz como retomar a conversa.</p></article>
+    <article class="f"><b>05</b><h3>Painel na nuvem</h3><p>Todas as ligações, feedbacks e gravações num painel online, do computador ou do celular, com busca por cliente, dor e cargo.</p></article>
+    <article class="f"><b>06</b><h3>Fica no canto, não na frente</h3><p>O app abre acoplado na lateral da tela. Clicou fora, vira uma bolha com um cartão compacto: etapa SPIN, próxima pergunta e o que falta confirmar.</p></article>
+  </div>
+</section>
+
+<section id="video" class="sec vsec">
+  <h2>Veja o Coach-SDR <em>em 1 minuto.</em></h2>
+  <div class="vwrap"><video src="midia/coach-sdr-apresentacao.mp4" poster="midia/poster.jpg" controls preload="none" playsinline></video></div>
+</section>
+
+<section id="como" class="sec">
+  <h2>Comece <em>na próxima ligação.</em></h2>
+  <ol class="steps">
+    <li><b>1</b><h3>Crie sua conta</h3><p>E-mail e senha. Sem cartão.</p></li>
+    <li><b>2</b><h3>Baixe o app</h3><p>Windows ou Mac. Ele ouve o som do computador e o seu microfone.</p></li>
+    <li><b>3</b><h3>Ligue</h3><p>Clique em Ligar e a IA começa a te guiar. O feedback chega quando você desliga.</p></li>
+  </ol>
+</section>
+
+<section class="final">
+  <h2>Pare de improvisar.<br><em>Qualifique com método.</em></h2>
+  <a class="cta" href="painel.html?criar=1">Criar conta</a>
+</section>
+
+<footer class="foot"><a class="wm" href="./"><img src="marca/logo.svg" alt=""><span>COACH-<em>SDR</em></span></a><span>© 2026 Coach-SDR · <a href="painel.html">Entrar no Painel</a></span></footer>
 </body>
 </html>

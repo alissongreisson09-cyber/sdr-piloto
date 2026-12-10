@@ -1,1 +1,1 @@
-{"name":"Coach-SDR","short_name":"Coach-SDR","start_url":"./","scope":"./","display":"standalone","background_color":"#17181b","theme_color":"#17181b","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Coach-SDR","short_name":"Coach-SDR","start_url":"./painel.html","scope":"./","display":"standalone","background_color":"#070A12","theme_color":"#070A12","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}

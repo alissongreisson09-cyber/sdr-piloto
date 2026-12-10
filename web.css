@@ -1,19 +1,19 @@
-.auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f4f5f7;z-index:50}
-.abox{background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:28px;width:min(360px,92vw);display:flex;flex-direction:column;gap:10px}
+.auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 80% -10%,rgba(31,107,255,.28),transparent 60%),#05070D;z-index:50}
+.abox{background:#0D1322;border:1px solid #1F2A42;border-top:3px solid #1F6BFF;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:#F3F6FC;padding:28px;width:min(360px,92vw);display:flex;flex-direction:column;gap:10px}
 .alogo{display:flex;align-items:center;gap:8px;font-size:18px}
-.abox h2{margin:6px 0 0;font-size:18px}
-.abox input{padding:11px 12px;border:1px solid #d7dbe0;border-radius:9px;font-size:15px}
-.amsg{margin:0;font-size:13px;color:#b42318;min-height:0}
-.amsg.ok{color:#067647}
-.anota{font-size:12px;color:#6b7280;margin:4px 0 0}
-.lnk{background:none;border:0;color:#2563eb;cursor:pointer;font-size:13px;padding:0;text-align:left}
+.abox h2{margin:6px 0 0;font-size:30px;text-transform:uppercase;font-style:italic}
+.abox input{padding:12px;border:1px solid #1F2A42;background:#070A12;color:#fff;border-radius:9px;font-size:15px}.abox input:focus{outline:none;border-color:#1F6BFF}.abox .btn.p{padding:12px;font-weight:700;font-size:15px;border:0;border-radius:9px}
+.amsg{margin:0;font-size:13px;color:#ff8a8f;min-height:0}
+.amsg.ok{color:#5ee0a0}
+.anota{font-size:13px;color:#8C99B5;margin:4px 0 0}
+.lnk{background:none;border:0;color:#3D8BFF;text-decoration:none;cursor:pointer;font-size:13px;padding:0;text-align:left}
 .bvbox{width:min(720px,94vw)!important;max-width:none!important}
 .video{aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden;margin:10px 0}
 .video iframe{width:100%;height:100%;border:0}
 .vph{color:#bbb;display:flex;align-items:center;justify-content:center;height:100%;font-size:15px}
 .dls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dl{border:1px solid #e5e7eb;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.dl small{color:#6b7280}
+.dl{border:1px solid #1F2A42;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.dl small{color:#8C99B5}
 .como{margin-top:10px;font-size:13px}
 .top .btn{white-space:nowrap}
 @media (max-width:700px){.dls{grid-template-columns:1fr}.top #bBaixar{display:none}}
@@ -28,8 +28,24 @@
   main{display:none;padding:12px 14px 40px}
   body.det aside{display:none}
   body.det main{display:block}
-  body.det .voltar{display:block;margin:10px 14px 0;background:none;border:0;color:#f97316;font:inherit;font-size:15px;padding:0;cursor:pointer}
+  body.det .voltar{display:block;margin:10px 14px 0;background:none;border:0;color:#3D8BFF;font:inherit;font-size:15px;padding:0;cursor:pointer}
   .acts{flex-wrap:wrap}
   .player audio{width:100%}
   .chat .ask{flex-wrap:wrap}
 }
+
+/* v2 marca azul: wordmark, barra de downloads em destaque */
+.alogo b em,.brand b em{color:#3D8BFF;font-style:inherit}
+.dlbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(90deg,#0A3FD1 0%,#1F6BFF 55%,#0D1322 100%);border-bottom:1px solid #1F2A42;flex:none;position:relative}
+.dlbar .dlt{display:flex;flex-direction:column;margin-right:auto;min-width:240px}
+.dlbar .dlt b{font:800 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;font-style:italic;letter-spacing:.02em;color:#fff}
+.dlbar .dlt small{color:#CFE0FF}
+.dlbar .btn.big{padding:10px 16px;font-weight:700;border-radius:9px;text-decoration:none;border:0}
+.dlbar .btn.p.big{background:#fff!important;color:#0A3FD1!important}
+.dlbar .btn.big:not(.p){background:rgba(255,255,255,.14);color:#fff}
+.dlbar .lnk{color:#CFE0FF;text-decoration:underline}
+.dlbar .x{background:none;border:0;color:#CFE0FF;font-size:20px;cursor:pointer;padding:0 4px}
+.opc{font-style:normal;font-size:11px;color:#8C99B5;border:1px solid #1F2A42;border-radius:20px;padding:1px 7px;margin-left:4px;font-weight:500}
+.bvsub{color:#8C99B5;margin:2px 0 0}
+.video video{width:100%;height:100%;display:block;background:#000}
+@media (max-width:700px){.dlbar{padding:12px 14px}.dlbar .dlt{min-width:100%}}

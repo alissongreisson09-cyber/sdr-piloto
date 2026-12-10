@@ -1,20 +1,23 @@
-// Login (Supabase Auth), criar senha pelo convite, boas-vindas com vídeo e downloads; depois carrega o painel.
+// Login e cadastro aberto (Supabase Auth, sem confirmação de e-mail), criar senha pelo convite, boas-vindas com vídeo e downloads; depois carrega o painel.
 import { sb } from './lib/sb.js';
 const $ = id => document.getElementById(id);
-const VIDEO_URL = ''; // link do vídeo (YouTube embed) quando estiver pronto
 const EXT_ARQ = 'SDR-Piloto-Extensao.zip';
 const tipoUrl = /type=(invite|recovery)/.exec(location.hash + location.search);
-let modo = tipoUrl ? 'senha' : 'entrar', painelOk = false;
+let modo = tipoUrl ? 'senha' : (/[?&]criar/.test(location.search) ? 'criar' : 'entrar'), painelOk = false;
 
 function msg(t, ok) { $('aM').textContent = t || ''; $('aM').classList.toggle('ok', !!ok); }
 function tela(m) {
   modo = m; $('auth').classList.remove('hidden'); $('app').classList.add('hidden');
-  const senha = m === 'senha';
-  $('aT').textContent = senha ? 'Crie sua senha' : 'Entrar';
-  $('aE').classList.toggle('hidden', senha); $('aP2').classList.toggle('hidden', !senha);
-  $('aP').placeholder = senha ? 'Nova senha (mín. 8 caracteres)' : 'Senha';
-  $('aB').textContent = senha ? 'Salvar senha e entrar' : 'Entrar';
-  $('aEsq').classList.toggle('hidden', senha);
+  const senha = m === 'senha', criar = m === 'criar';
+  $('aT').textContent = senha ? 'Crie sua senha' : criar ? 'Criar conta' : 'Entrar';
+  $('aE').classList.toggle('hidden', senha); $('aP2').classList.toggle('hidden', !senha && !criar);
+  $('aP').placeholder = senha || criar ? 'Senha (mín. 8 caracteres)' : 'Senha';
+  $('aP').autocomplete = criar || senha ? 'new-password' : 'current-password';
+  $('aB').textContent = senha ? 'Salvar senha e entrar' : criar ? 'Criar conta e entrar' : 'Entrar';
+  $('aEsq').classList.toggle('hidden', senha || criar);
+  $('aTroca').classList.toggle('hidden', senha);
+  $('aTxt').textContent = criar ? 'Já tem conta?' : 'Ainda não tem conta?';
+  $('aAlt').textContent = criar ? 'Entrar' : 'Criar conta grátis';
 }
 async function abrirPainel(user) {
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -24,13 +27,16 @@ async function abrirPainel(user) {
   if (!localStorage.getItem('bv:' + user.id)) boasVindas(user);
 }
 function boasVindas(user) {
-  if (VIDEO_URL) $('vid').innerHTML = `<iframe src="${VIDEO_URL}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
   $('bv').classList.remove('hidden');
-  $('bvOk').onclick = () => { $('bv').classList.add('hidden'); if (user) localStorage.setItem('bv:' + user.id, '1'); const f = $('vid').querySelector('iframe'); if (f) f.src = f.src; };
+  $('bvOk').onclick = () => { $('bv').classList.add('hidden'); if (user) localStorage.setItem('bv:' + user.id, '1'); const v = $('vid').querySelector('video'); if (v) v.pause(); };
 }
 document.addEventListener('click', e => { const it = e.target.closest && e.target.closest('#list .it'); if (it && !e.target.closest('.trash')) { document.body.classList.add('det'); scrollTo(0, 0); } });
 $('bVoltar').onclick = () => document.body.classList.remove('det');
 $('bBaixar').onclick = () => boasVindas(null);
+$('aAlt').onclick = () => { msg(''); tela(modo === 'criar' ? 'entrar' : 'criar'); };
+$('dlX').onclick = () => { $('dlbar').classList.add('hidden'); localStorage.setItem('dlbar:x', '1'); };
+if (localStorage.getItem('dlbar:x')) $('dlbar').classList.add('hidden');
+$('dExt2').onclick = () => $('dExt').click();
 $('dExt').onclick = async () => {
   const { data, error } = await sb.storage.from('downloads').createSignedUrl(EXT_ARQ, 300, { download: true });
   if (error) { alert('A extensão ainda não está disponível para download.'); return; }
@@ -50,6 +56,15 @@ $('aF').onsubmit = async e => {
       if (p !== $('aP2').value) throw new Error('As senhas não são iguais.');
       const { data, error } = await sb.auth.updateUser({ password: p }); if (error) throw error;
       await abrirPainel(data.user);
+    } else if (modo === 'criar') {
+      const email = $('aE').value.trim(), p = $('aP').value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Digite um e-mail válido.');
+      if (p.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+      if (p !== $('aP2').value) throw new Error('As senhas não são iguais.');
+      const { data, error } = await sb.auth.signUp({ email, password: p });
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Esse e-mail já tem conta. Clique em Entrar.' : error.message);
+      if (!data.session) { tela('entrar'); msg('Conta criada. Agora entre com seu e-mail e senha.', true); return; }
+      await abrirPainel(data.user);
     } else {
       const { data, error } = await sb.auth.signInWithPassword({ email: $('aE').value.trim(), password: $('aP').value });
       if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
@@ -62,8 +77,8 @@ const { data } = await sb.auth.getSession();
 if (data.session && modo !== 'senha') abrirPainel(data.session.user);
 else if (data.session && modo === 'senha') tela('senha');
 else {
-  tela('entrar');
+  tela(modo === 'criar' ? 'criar' : 'entrar');
   const erro = /error_description=([^&]+)/.exec(location.hash + location.search);
   if (erro) { msg('Esse link de convite expirou ou já foi usado. Peça um convite novo.'); history.replaceState(null, '', location.pathname); }
-  else msg('Primeira vez? Abra o link do convite no seu e-mail para criar sua senha.', true);
+  else if (modo !== 'criar') msg('');
 }

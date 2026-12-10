@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach-SDR · Painel</title>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="marca/marca.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070A12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach-SDR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<!-- Entrar / criar senha -->
+<div id="auth" class="auth hidden">
+  <form class="abox" id="aF">
+    <div class="alogo"><span class="logo">C</span><b>Coach-<em>SDR</em></b></div>
+    <h2 id="aT">Entrar</h2>
+    <p class="amsg" id="aM"></p>
+    <input id="aE" type="email" placeholder="Seu e-mail" autocomplete="email">
+    <input id="aP" type="password" placeholder="Senha" autocomplete="current-password">
+    <input id="aP2" type="password" placeholder="Repita a senha" autocomplete="new-password" class="hidden">
+    <button class="btn p" id="aB" type="submit">Entrar</button>
+    <button class="lnk" id="aEsq" type="button">Esqueci minha senha</button>
+    <p class="anota" id="aTroca"><span id="aTxt">Ainda não tem conta?</span> <button class="lnk" id="aAlt" type="button">Criar conta grátis</button></p>
+    <p class="anota"><a href="./" class="lnk">← Voltar para o site</a></p>
+  </form>
+</div>
+
+<!-- Painel -->
+<div id="app" class="hidden">
+<header class="top">
+  <span class="logo">S</span>
+  <div class="brand"><b>Coach-SDR</b><small id="who">Painel</small></div>
+  <input id="q" type="search" placeholder="Buscar cliente, dor, cargo…" autocomplete="off">
+  <button class="btn" id="bBaixar">Downloads</button>
+  <button class="btn" id="bSair">Sair</button>
+</header>
+<section class="dlbar" id="dlbar">
+  <div class="dlt"><b>Baixe o app Coach-SDR</b><small>Copiloto ao vivo em qualquer ligação (GS Engage, WhatsApp, Meet, softphone), com análise de voz.</small></div>
+  <a class="btn p big" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Windows.zip">Windows</a>
+  <a class="btn p big" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-AppleSilicon.zip">Mac (Apple M1–M4)</a>
+  <a class="btn big" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-Intel.zip">Mac Intel</a>
+  <button class="lnk" id="dExt2" type="button">Extensão do Chrome (opcional)</button>
+  <button class="x" id="dlX" type="button" title="Esconder">×</button>
+</section>
+<div class="wrap">
+  <aside id="side">
+    <div class="week" id="week"></div>
+    <div id="list"></div>
+    <div class="hide" id="hidden"></div>
+  </aside>
+  <button class="voltar" id="bVoltar">← Ligações</button>
+  <main id="det"></main>
+</div>
+</div>
+
+<!-- Boas-vindas: vídeo + downloads -->
+<div id="bv" class="modal hidden"><div class="box bvbox">
+  <div class="mt">Bem-vindo ao Coach-SDR</div><p class="bvsub">Baixe o app para o seu computador e comece na próxima ligação.</p>
+  <div class="video" id="vid"><video src="midia/coach-sdr-apresentacao.mp4" poster="midia/poster.jpg" controls preload="none" playsinline></video></div>
+  <div class="dls">
+    <div class="dl"><b>App de PC (Windows e Mac)</b><small>Para qualquer ligação (GS Engage, WhatsApp, Meet, softphone), com análise de voz.</small><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn p" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Windows.zip">Windows</a><a class="btn" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-AppleSilicon.zip">Mac (M1–M4)</a><a class="btn" href="https://github.com/alissongreisson09-cyber/sdr-piloto/releases/download/app-v1.0.0/Coach-SDR-Mac-Intel.zip">Mac Intel</a></div></div>
+    <div class="dl"><b>Extensão do Chrome <em class="opc">opcional</em></b><small>Copiloto ao vivo nas ligações do discador no navegador.</small><button class="btn" id="dExt">Baixar extensão</button></div>
+  </div>
+  <details class="como"><summary>Como instalar o app de PC</summary><ol><li>Windows: descompacte o zip numa pasta fixa e abra Coach-SDR.exe. Se aparecer "O Windows protegeu o computador", clique em Mais informações › Executar assim mesmo.</li><li>Mac: descompacte e arraste o Coach-SDR para Aplicativos. Na primeira vez, clique com o botão direito › Abrir (ou Ajustes › Privacidade e Segurança › Abrir Mesmo Assim). Permita Microfone e Gravação de Tela/Áudio do Sistema.</li><li>No app, clique em "Conectar ao Painel" e entre com o mesmo e-mail e senha daqui.</li></ol></details>
+  <details class="como"><summary>Como instalar a extensão</summary><ol>
+    <li>Descompacte o arquivo baixado numa pasta fixa (não apague depois).</li>
+    <li>No Chrome, abra chrome://extensions e ligue o Modo do desenvolvedor.</li>
+    <li>Clique em "Carregar sem compactação" e escolha a pasta.</li>
+    <li>Abra a extensão, clique em "Conectar ao Painel" e entre com o mesmo e-mail e senha daqui.</li></ol></details>
+  <div class="mact"><button class="btn p" id="bvOk">Ir para o painel</button></div>
+</div></div>
+
+<div id="modal" class="modal hidden"><div class="box"><div class="mt" id="mT"></div><div class="mb" id="mB"></div><div class="mact"><button class="btn" id="mNo">Cancelar</button><button class="btn danger" id="mYes">Excluir</button></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="boot.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 import { sb } from './lib/sb.js';
 const $ = id => document.getElementById(id);
 const EXT_ARQ = 'SDR-Piloto-Extensao.zip';
+{ const ce = /[?&]empresa=([A-Za-z0-9]+)/.exec(location.search); if (ce) localStorage.setItem('convite', ce[1].toUpperCase()); }
 const tipoUrl = /type=(invite|recovery)/.exec(location.hash + location.search);
 let modo = tipoUrl ? 'senha' : (/[?&]criar/.test(location.search) ? 'criar' : 'entrar'), painelOk = false;
 
@@ -23,8 +24,8 @@ async function abrirPainel(user) {
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
   $('who').textContent = user.email;
   if (location.hash.includes('access_token') || location.hash.includes('type=')) history.replaceState(null, '', location.pathname);
-  if (!painelOk) { painelOk = true; await import('./painel.js'); }
-  if (!localStorage.getItem('bv:' + user.id)) boasVindas(user);
+  if (!painelOk) { painelOk = true; await import('./painel.js'); await import('./empresa.js'); }
+  if (!localStorage.getItem('bv:' + user.id) && !document.querySelector('#emp:not(.hidden)')) boasVindas(user);
 }
 function boasVindas(user) {
   $('bv').classList.remove('hidden');

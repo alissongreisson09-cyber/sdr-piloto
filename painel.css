@@ -137,3 +137,20 @@ details.more[open] summary span::after{content:"fechar ▴"}
 .erros .er{border-top:1px solid var(--ln);padding-top:8px;margin-top:8px}.erros .er:first-of-type{border-top:0;margin-top:0}
 .erros .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:6px}
 .erros .say{background:rgba(31,107,255,.12);border-radius:8px;padding:6px 9px;font-style:italic}
+
+.sdr{color:#8FBCFF;font-weight:600}
+#fSdr{background:#202226;border:1px solid var(--ln);border-radius:9px;color:#fff;padding:8px 10px;font:inherit}
+.empbox{max-width:620px;width:92vw;max-height:88vh;overflow-y:auto}
+.empbox label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+.empbox input,.empbox textarea{width:100%;box-sizing:border-box;background:#202226;border:1px solid var(--ln);border-radius:9px;color:#fff;padding:9px 12px;font:inherit}
+.empbox textarea{min-height:70px;resize:vertical}
+.empbox .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.empbox .cod{font:700 20px/1 monospace;letter-spacing:.12em;color:var(--or);background:#0F1A33;padding:8px 14px;border-radius:9px}
+.empbox .tm{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}
+.empbox .tm small{color:var(--mut)}
+.empbox .sep{border-top:1px solid var(--ln);margin:18px 0 6px}
+.empbox .er{color:#ff9b9b;font-size:13px;min-height:1em;margin-top:8px}
+.modal .box.empbox{width:620px}
+.empbox .ia{background:#0F1A33;border:1px solid #1F6BFF55;border-radius:12px;padding:12px 14px;margin:8px 0}
+.empbox .ia input{margin:6px 0}
+.empbox .iaq{color:#cfe0ff;font-size:13px;margin:8px 0 0 18px;padding:0}

@@ -38,6 +38,8 @@
   <span class="logo">S</span>
   <div class="brand"><b>Coach-SDR</b><small id="who">Painel</small></div>
   <input id="q" type="search" placeholder="Buscar cliente, dor, cargo…" autocomplete="off">
+  <select id="fSdr" class="hidden" title="Filtrar por SDR"></select>
+  <button class="btn" id="bEmp">Empresa</button>
   <button class="btn" id="bBaixar">Downloads</button>
   <button class="btn" id="bSair">Sair</button>
 </header>
@@ -78,6 +80,10 @@
 </div></div>
 
 <div id="modal" class="modal hidden"><div class="box"><div class="mt" id="mT"></div><div class="mb" id="mB"></div><div class="mact"><button class="btn" id="mNo">Cancelar</button><button class="btn danger" id="mYes">Excluir</button></div></div></div>
+<div id="emp" class="modal hidden"><div class="box empbox">
+  <div class="mt" id="eT">Sua empresa</div>
+  <div id="eB"></div>
+</div></div>
 <div id="toast" class="toast hidden"></div>
 <script type="module" src="boot.js"></script>
 </body>

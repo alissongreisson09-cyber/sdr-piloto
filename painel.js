@@ -42,6 +42,7 @@ function haystack(c) {
 }
 
 async function load() {
+  window.recarregar = () => load();
   try { all = await api.call('calls:all'); } catch (e) { all = []; toast('Não consegui ler as ligações: ' + e.message); }
   render();
 }
@@ -79,7 +80,7 @@ function meta(c) {
 function item(c) {
   const erro = c.status === 'erro' ? `<div class="err">${esc(c.erro || 'Não consegui analisar.')}</div><button class="retry" data-retry="${esc(c.id)}">Tentar de novo</button>` : '';
   return `<div class="it ${c.id === current ? 'on' : ''}" data-id="${esc(c.id)}">
-    <div class="t">${c.exemplo ? '<span class="ex">EXEMPLO</span>' : ''}${esc(c.titulo)}</div><div class="m">${meta(c)}</div>${erro}
+    <div class="t">${c.exemplo ? '<span class="ex">EXEMPLO</span>' : ''}${esc(c.titulo)}</div><div class="m">${c._sdr ? `<b class="sdr">${esc(c._sdr)}</b> · ` : ''}${meta(c)}</div>${erro}
     <button class="trash" data-del="${esc(c.id)}" title="Excluir">${IC.lixo}</button></div>`;
 }
 

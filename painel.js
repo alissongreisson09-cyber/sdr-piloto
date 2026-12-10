@@ -154,11 +154,29 @@ function treinar(f) {
   return `<div class="prio"><div class="l">O que treinar na próxima ligação</div><div class="v">${esc(f.prioridade)}</div>${fala ? `<div class="say">“${esc(fala)}”</div>` : ''}</div>`;
 }
 
+// Prompt-mestre: erros com trecho, impacto e correção; os 11 critérios; como encurtar.
+function errosHtml(f) {
+  const er = (f && Array.isArray(f.erros)) ? f.erros.filter(x => x && (x.falei || x.onde)) : [];
+  if (!er.length) return '';
+  return `<div class="erros"><div class="l">Erros que custaram resultado</div>${er.map(x => `<div class="er">
+    <div class="lbl">O que você falou${x.tempo ? ' [' + esc(x.tempo) + ']' : ''}</div><div>“${esc(String(x.falei || '').replace(/^["“]|["”]$/g, ''))}”</div>
+    <div class="lbl">Onde errou</div><div>${esc(x.onde || '')}</div>
+    <div class="lbl">Impacto comercial</div><div>${esc(x.impacto || '')}</div>
+    <div class="lbl">O que deveria ter falado</div><div class="say">“${esc(String(x.deveria || '').replace(/^["“]|["”]$/g, ''))}”</div>
+    <div class="lbl">Como executar melhor</div><div>${esc(x.melhorar || '')}</div></div>`).join('')}</div>`;
+}
+function criteriosHtml(f) {
+  const cr = (f && Array.isArray(f.criterios)) ? f.criterios : [];
+  return (cr.length ? `<div class="sec">Os 11 critérios</div>${cr.map(k => `<div class="stg"><b>${esc(k.criterio || '')} · ${num(k.nota) == null ? 'não se aplicou' : br(num(k.nota)) + '/10'}</b><div>${esc(k.avaliacao || '')}</div></div>`).join('')}` : '')
+    + (f && f.encurtar ? `<div class="sec">Como encurtar a ligação</div><div class="tx">${esc(f.encurtar)}</div>` : '');
+}
+
 function detalhado(c) {
   const f = c.feedback, a = c.anotacoes;
   const lst = v => Array.isArray(v) ? v.filter(Boolean).join('; ') || '—' : (v || '—');
   return `<details class="more" id="dMore"><summary>Feedback detalhado, resumo e transcrição <span></span></summary><div class="fd">
     ${f && f.resumo ? `<div class="sec">Visão geral</div><div class="tx">${esc(f.resumo)}</div>` : ''}
+    ${criteriosHtml(f)}
     ${f ? `<div class="sec">Feedback por etapa</div>${(f.etapas || []).map(e => `<div class="stg"><b>${esc(e.etapa)} · ${e.aconteceu === false || num(e.nota) == null ? 'não aconteceu' : br(num(e.nota)) + '/10'}</b>
       ${e.ponto_forte ? `<div class="lbl">Ponto forte</div><div>${esc(e.ponto_forte)}</div>` : ''}${e.melhorar ? `<div class="lbl">O que melhorar</div><div>${esc(e.melhorar)}</div>` : ''}${e.fala_sugerida ? `<div class="lbl">Como poderia ter dito</div><div class="say">“${esc(e.fala_sugerida.replace(/^["“]|["”]$/g, ''))}”</div>` : ''}</div>`).join('')}` : ''}
     <div class="sec">Resumo</div><div class="tx">${esc(c.resumo || c.erroResumo || 'Sem resumo.')}</div>
@@ -203,6 +221,7 @@ async function detail(c) {
     ${(c.falas || []).length ? `
     <div class="res"><span class="q">Agendou reunião com especialista?</span><div class="seg"><button id="aS" class="${ag === true ? 'sim' : ''}">Sim</button><button id="aN" class="${ag === false ? 'nao' : ''}">Não</button></div><span class="q">a IA marca sozinha, você corrige se precisar</span></div>
     ${treinar(f)}
+    ${errosHtml(f)}
     <div class="grid">${CHECK.map(([k, l]) => `<div class="ck ${cl[k] ? '' : 'p'}"><div class="l">${cl[k] ? '✓' : '○'} ${l}</div><div class="v">${esc(cl[k] || 'não perguntado')}</div></div>`).join('')}</div>
     ${f ? stageCards(f) : ''}
     ${vozHtml(c)}

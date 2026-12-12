@@ -25,6 +25,8 @@ async function abrirPainel(user) {
   $('who').textContent = user.email;
   if (location.hash.includes('access_token') || location.hash.includes('type=')) history.replaceState(null, '', location.pathname);
   if (!painelOk) { painelOk = true; await import('./painel.js'); await import('./empresa.js'); }
+  const baixar = { ext10: 'Coach-SDR-1.0-Basica-Extensao-2.7.0.zip', ext20: 'Coach-SDR-2.0-Premium-Extensao-3.0.0.zip' }[new URLSearchParams(location.search).get('baixar')];
+  if (baixar) { history.replaceState(null, '', location.pathname); const { data } = await sb.storage.from('downloads').createSignedUrl(baixar, 300, { download: true }); if (data) { location.href = data.signedUrl; return; } }
   if (!localStorage.getItem('bv:' + user.id) && !document.querySelector('#emp:not(.hidden)')) boasVindas(user);
 }
 function boasVindas(user) {

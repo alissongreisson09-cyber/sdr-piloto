@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach-SDR 2.0 Premium · Plataforma</title>
+<link rel="stylesheet" href="marca/marca.css">
+<link rel="stylesheet" href="coach.css">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#070A12">
+<meta name="version" content="2.0.0">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div id="entrar" class="entrar hidden" role="dialog" aria-labelledby="enT">
+  <form class="ebox" id="eF">
+    <div class="marca"><span class="logo" aria-hidden="true"></span><b>Coach-<em>SDR</em></b><span class="tag">2.0 Premium</span></div>
+    <h1 id="enT">Entrar na plataforma</h1>
+    <p class="msg" id="eM" role="alert"></p>
+    <label for="eE">E-mail</label><input id="eE" type="email" autocomplete="email" required>
+    <label for="eP">Senha</label><input id="eP" type="password" autocomplete="current-password" required>
+    <button class="btn p" type="submit">Entrar</button>
+    <p class="nota">Mesma conta do Painel. <a href="painel.html?criar=1">Criar conta grátis</a> · <a href="./">Voltar ao site</a></p>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <aside class="nav" id="nav" aria-label="Módulos">
+    <div class="marca"><span class="logo" aria-hidden="true"></span><b>Coach-<em>SDR</em></b><span class="tag">2.0</span></div>
+    <nav id="menu"></nav>
+    <div class="navpe">
+      <div id="quem" class="quem"></div>
+      <a class="lnk" href="painel.html">Ligações (Painel 1.0)</a>
+      <button class="lnk" id="bSair" type="button">Sair</button>
+      <span class="mut peq">Painel 2.0.0</span>
+    </div>
+  </aside>
+  <div class="corpo">
+    <header class="topo">
+      <button class="btn ic menuBtn" id="bMenu" type="button" aria-label="Abrir menu">☰</button>
+      <div><h1 id="titulo">Início</h1><p id="sub" class="sub"></p></div>
+      <div class="papel" role="group" aria-label="Visão">
+        <button type="button" data-v="sdr" class="on">SDR</button><button type="button" data-v="gestor">Gestor</button><button type="button" data-v="admin">Administrador</button>
+      </div>
+    </header>
+    <div id="faixa" class="faixa hidden" role="status"></div>
+    <main id="conteudo" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script type="module" src="coach.js"></script>
+</body>
+</html>

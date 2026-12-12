@@ -130,7 +130,7 @@ function vozHtml(c) {
     tile('Tempo de resposta', resp == null ? '–' : String(resp).replace('.', ',') + ' s', 'média até você responder o cliente'),
     tile('Ritmo', ppm == null ? '–' : ppm + ' <span>palavras/min</span>', ppm == null ? 'fala insuficiente para medir' : ppm > 170 ? 'rápido: desacelere' : ppm < 110 ? 'lento' : 'ritmo confortável', ppm > 170 ? 'warn' : '')
   ].join('');
-  const tom = v.tom ? `<div class="vz-tom"><div class="l">Tom de voz (IA ouviu a gravação)</div><div class="tx">${esc(v.tom)}</div></div>` : v.tomErro ? `<div class="vz-tom"><div class="l">Tom de voz</div><div class="tx mut">${esc(v.tomErro)}</div></div>` : `<div class="vz-tom"><div class="l">Tom de voz</div><div class="tx mut">Avaliando o tom de voz…</div></div>`;
+  const tom = v.tom ? `<div class="vz-tom"><div class="l">Comportamento vocal observado (hipótese da IA)</div><div class="tx">${esc(v.tom)}</div></div>` : v.tomErro ? `<div class="vz-tom"><div class="l">Comportamento vocal</div><div class="tx mut">${esc(v.tomErro)}</div></div>` : `<div class="vz-tom"><div class="l">Comportamento vocal</div><div class="tx mut">Avaliando o comportamento vocal…</div></div>`;
   return `<div class="voz"><div class="vz-h"><b>Análise de voz</b><small>medida no áudio de cada canal</small></div>
     <div class="vz-l">Quem falou mais</div>${fala || '<div class="tx mut">Sem fala detectada.</div>'}
     <div class="vz-g">${tiles}</div>${tom}</div>`;

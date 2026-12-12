@@ -94,7 +94,7 @@ function telaEmpresa() {
   };
   $('eCop').onclick = async () => { await navigator.clipboard.writeText(link); $('eCop').textContent = 'Link copiado'; };
   $('eSalvar').onclick = () => agir(async () => {
-    const perfil = {}; document.querySelectorAll('#eB textarea[data-k]').forEach(t => perfil[t.dataset.k] = t.value.trim());
+    const perfil = { ...(emp.perfil || {}) }; document.querySelectorAll('#eB textarea[data-k]').forEach(t => perfil[t.dataset.k] = t.value.trim());
     const { error } = await sb.from('empresas').update({ perfil }).eq('id', emp.id); if (error) throw error;
     $('eEr').textContent = '';
   });

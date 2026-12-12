@@ -1,0 +1,109 @@
+/* Coach-SDR 2.0 Premium · plataforma web. Marca: azul #1F6BFF, Barlow / Barlow Condensed, sem laranja. */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--c-bg,#070A12);color:var(--c-txt,#F3F6FC);font:15px/1.5 'Barlow',system-ui,sans-serif}
+a{color:var(--c-blue-hi,#3D8BFF)}
+h1,h2,h3{font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:800;letter-spacing:.01em;margin:0}
+h1{font-size:28px}h2{font-size:21px;margin-bottom:10px}h3{font-size:17px;font-weight:600}
+.hidden{display:none!important}
+.pular{position:absolute;left:-999px}.pular:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;z-index:99}
+:focus-visible{outline:2px solid var(--c-blue-hi,#3D8BFF);outline-offset:2px}
+.logo{display:inline-block;width:30px;height:30px;border-radius:8px;background:url(marca/logo.svg) center/cover,var(--c-blue)}
+.marca{display:flex;align-items:center;gap:9px;font-family:'Barlow Condensed';font-size:21px}
+.marca em{font-style:normal;color:var(--c-blue-hi)}
+.tag{font:600 11px 'Barlow';text-transform:uppercase;letter-spacing:.08em;background:var(--c-blue);color:#fff;border-radius:99px;padding:2px 8px}
+.btn{font:600 14px 'Barlow';background:var(--c-s2);border:1px solid var(--c-line);border-radius:10px;color:var(--c-txt);padding:9px 15px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--c-blue)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.p{background:var(--c-blue);border-color:var(--c-blue);color:#fff}.btn.p:hover{background:var(--c-blue-hi)}
+.btn.s{padding:6px 11px;font-size:13px}.btn.ic{padding:7px 11px}
+.lnk{background:none;border:0;color:var(--c-mut);font:inherit;cursor:pointer;padding:4px 0;text-decoration:none;text-align:left}.lnk:hover{color:var(--c-txt)}
+input,select,textarea{font:inherit;background:var(--c-ink,#05070D);color:var(--c-txt);border:1px solid var(--c-line);border-radius:9px;padding:9px 11px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--c-mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+/* entrar */
+.entrar{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 60% at 50% 0%,#0A3FD133,transparent)}
+.ebox{width:380px;max-width:100%;background:var(--c-s1);border:1px solid var(--c-line);border-radius:18px;padding:28px}
+.ebox h1{margin:16px 0 4px}.ebox .btn{width:100%;margin-top:16px}.msg{color:#ff9c9c;min-height:1em;margin:4px 0}.nota{font-size:13px;color:var(--c-mut)}
+/* layout */
+#app{display:flex;min-height:100vh}
+.nav{width:236px;flex:none;background:var(--c-s1);border-right:1px solid var(--c-line);padding:18px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto}
+#menu{display:flex;flex-direction:column;gap:2px}
+#menu button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--c-mut);font:600 14.5px 'Barlow';padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left}
+#menu button:hover{color:var(--c-txt);background:var(--c-s2)}
+#menu button.on{color:#fff;background:linear-gradient(90deg,#1F6BFF33,transparent);box-shadow:inset 3px 0 0 var(--c-blue)}
+#menu .grp{font:600 11px 'Barlow';text-transform:uppercase;letter-spacing:.1em;color:#5d6a86;margin:12px 10px 4px}
+#menu .rt{margin-left:auto;font-size:10px;border-radius:5px;padding:1px 5px;background:#2a3550;color:#b9c6e6}
+#menu .rt.demo{background:#3a2f12;color:#ffd98a}
+.navpe{margin-top:auto;display:flex;flex-direction:column;gap:4px;font-size:13px}.quem{color:var(--c-mut);font-size:12.5px;word-break:break-all}
+.corpo{flex:1;min-width:0}
+.topo{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--c-line);position:sticky;top:0;background:#070A12ee;backdrop-filter:blur(8px);z-index:5}
+.topo .sub{margin:0;color:var(--c-mut);font-size:14px}
+.papel{margin-left:auto;display:flex;background:var(--c-s1);border:1px solid var(--c-line);border-radius:10px;padding:3px}
+.papel button{background:none;border:0;color:var(--c-mut);font:600 13px 'Barlow';padding:6px 12px;border-radius:7px;cursor:pointer}
+.papel button.on{background:var(--c-blue);color:#fff}.papel button:disabled{opacity:.35;cursor:not-allowed}
+.menuBtn{display:none}
+main{padding:24px 28px 60px;max-width:1500px}
+.faixa{margin:14px 28px 0;padding:10px 14px;border-radius:10px;background:#1a2440;border:1px solid #2c3b66;font-size:13.5px;color:#cfe0ff}
+/* blocos */
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--c-s1);border:1px solid var(--c-line);border-radius:16px;padding:18px 20px;min-width:0}
+.card.dest{border-color:#1F6BFF88;background:linear-gradient(180deg,#0f1a35,var(--c-s1))}
+.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--c-mut);font-weight:600}
+.kpi .v{font:800 34px 'Barlow Condensed';line-height:1.1;margin-top:4px}.kpi small{color:var(--c-mut);font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.end{justify-content:flex-end}.mt{margin-top:16px}.mb0{margin-bottom:0}
+.mut{color:var(--c-mut)}.peq{font-size:13px}
+.selo{display:inline-flex;align-items:center;gap:5px;font:700 11px 'Barlow';text-transform:uppercase;letter-spacing:.07em;border-radius:6px;padding:3px 8px;vertical-align:middle}
+.selo.demo{background:#3a2f12;color:#ffd98a;border:1px solid #6b5520}
+.selo.pend{background:#2b1d3a;color:#e0c2ff;border:1px solid #57407a}
+.selo.ilu{background:#16243f;color:#a8c4ff;border:1px solid #2c4475}
+.selo.ok{background:#11301f;color:#8de0ae;border:1px solid #23613d}
+.selo.fato{background:#11301f;color:#8de0ae}.selo.hip{background:#3a2f12;color:#ffd98a}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--c-mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--c-line)}
+td{padding:9px 10px;border-bottom:1px solid #141c2f;vertical-align:top}
+tr:hover td{background:#0f1628}
+.tbl{overflow:auto}
+.barra{height:8px;border-radius:99px;background:#1a2338;overflow:hidden;min-width:60px}.barra>i{display:block;height:100%;background:var(--c-blue)}
+.ic95{font-size:12px;color:var(--c-mut)}
+.funil{display:flex;flex-direction:column;gap:7px}
+.funil .f{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;font-size:14px}
+.funil .f .b{height:26px;border-radius:7px;background:linear-gradient(90deg,var(--c-blue-deep),var(--c-blue));min-width:3px}
+.vazio{border:1px dashed var(--c-line);border-radius:14px;padding:26px;text-align:center;color:var(--c-mut)}
+.vazio b{display:block;color:var(--c-txt);font-size:16px;margin-bottom:4px}
+.erro{border:1px solid #6b2a2a;background:#2a1212;color:#ffb4b4;border-radius:12px;padding:12px 14px}
+.carreg{color:var(--c-mut);display:flex;gap:10px;align-items:center}.carreg:before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--c-line);border-top-color:var(--c-blue);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.evid{border-left:3px solid var(--c-line);padding:8px 12px;margin:8px 0;background:#0b1120;border-radius:0 10px 10px 0}
+.evid.fato{border-color:#22a55a}.evid.hipotese{border-color:#d9a520}
+.evid q{display:block;color:#b8c3da;font-size:13.5px;margin-top:4px;font-style:italic}
+.evid .meta{font-size:12px;color:var(--c-mut);margin-top:4px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--c-line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#c6d2ea}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:4px}
+.chat .b{max-width:80%;padding:9px 13px;border-radius:14px;font-size:14.5px}
+.chat .comprador{background:var(--c-s2);align-self:flex-start;border-bottom-left-radius:4px}
+.chat .sdr{background:var(--c-blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--c-blue);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 0 0 0 #1F6BFF88}
+.mic.on{background:#d64545;animation:pulsa 1.4s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 #d6454588}70%{box-shadow:0 0 0 16px #d6454500}100%{box-shadow:0 0 0 0 #d6454500}}
+.formula{font:600 17px 'Barlow Condensed';background:#0b1120;border:1px solid var(--c-line);border-radius:10px;padding:10px 14px;letter-spacing:.02em}
+.dial{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.linha{border:1px solid var(--c-line);border-radius:12px;padding:12px;background:#0b1120;font-size:13px}
+.linha .st{font:700 12px 'Barlow';text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.st.humano{color:#8de0ae}.st.caixa_postal{color:#ffd98a}.st.tocando{color:#a8c4ff}.st.ura,.st.assistente{color:#e0c2ff}.st.sem_resposta,.st.ocupado,.st.invalido{color:#ff9c9c}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--c-s2);border:1px solid var(--c-blue);padding:10px 16px;border-radius:10px;z-index:50;max-width:90vw}
+svg text{fill:var(--c-mut);font:12px 'Barlow'}
+.dica{font-size:13px;color:var(--c-mut);background:#0b1120;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}.dial{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){
+  .nav{position:fixed;left:0;top:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.nav.aberto{transform:none;box-shadow:0 0 40px #000}
+  .menuBtn{display:inline-block}.g2,.g3,.g4{grid-template-columns:1fr}main{padding:16px}.topo{padding:12px 16px;flex-wrap:wrap}.papel{margin-left:0}
+  .funil .f{grid-template-columns:100px 1fr 80px}.dial{grid-template-columns:1fr 1fr}h1{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main:focus{outline:none}
+.card,td,th,.dica,.peq,.mut,p,li,.chip,.lnk{font-family:'Barlow',system-ui,sans-serif}
+b,strong{font-family:inherit}
+.bloq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mt{font-family:'Barlow',system-ui,sans-serif;font-weight:inherit;letter-spacing:normal}
+h3.mt,h2.mt{font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:700}
+button.chip{background:#0b1120;cursor:pointer;font-size:13px}button.chip:hover{border-color:var(--c-blue);color:#fff}
+.card.lnk{color:var(--c-txt)}.card.lnk:hover{border-color:var(--c-blue)}

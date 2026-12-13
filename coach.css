@@ -107,3 +107,6 @@ b,strong{font-family:inherit}
 h3.mt,h2.mt{font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:700}
 button.chip{background:#0b1120;cursor:pointer;font-size:13px}button.chip:hover{border-color:var(--c-blue);color:#fff}
 .card.lnk{color:var(--c-txt)}.card.lnk:hover{border-color:var(--c-blue)}
+.atendeu{border:1px solid #2BD47A66;background:linear-gradient(180deg,#0E3A2A,#0B1F2E);border-radius:14px;padding:18px 20px;animation:pulsa 1.2s ease-out 2}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 #2BD47A88}100%{box-shadow:0 0 0 18px #2BD47A00}}
+@media (prefers-reduced-motion:reduce){.atendeu{animation:none}}

@@ -498,8 +498,9 @@ function rankingER() {
 let DIAL = null;
 const RES_TXT = { tocando: 'tocando…', analisando: 'atendeu · analisando', conectado: 'conectado com você', humano: 'humano', caixa_postal: 'caixa postal', ocupado: 'ocupado', invalido: 'número inválido', sem_resposta: 'sem resposta' };
 function vDiscador(m) {
-  const leads = () => { const f = fila(400); if (f.foraHorario) throw new Error(`Fora do horário de contato (${f.R.horaIni}h às ${f.R.horaFim}h, dias úteis). Nada foi discado.`); return f.lista.filter(x => x.c.telefone); };
-  DIAL ||= criarDiscador({ sb, proximos: leads, toast, aoMudar: () => { if (S.mod === 'discador') desenhaDial(); } });
+  const leads = () => { const f = fila(5000); if (f.foraHorario) throw new Error(`Fora do horário de contato (${f.R.horaIni}h às ${f.R.horaFim}h, dias úteis). Nada foi discado.`); const lista = localStorage.getItem(LISTA_K), so = lista && $('dSo') && $('dSo').checked; return f.lista.filter(x => x.c.telefone && (!so || x.c.origem === lista)); };
+  DIAL ||= criarDiscador({ sb, proximos: leads, toast, aoRegistrar: r => S.d.T.push({ ...r, user_id: S.eu?.id }), aoMudar: () => { if (S.mod === 'discador') desenhaDial(); } });
+  const lista = localStorage.getItem(LISTA_K), nLista = lista ? meus(S.d.C).filter(c => c.origem === lista).length : 0;
   const c = DIAL.cfg();
   m.innerHTML = `
   <div class="card dest"><div class="row"><h2 class="mb0">Smart Dialer</h2><span class="selo pend">Piloto</span><span class="mut peq">Liga de verdade, pelo seu ramal. Ainda não testado em ligação real.</span></div>
@@ -509,6 +510,13 @@ function vDiscador(m) {
       <div><label for="dTt">Teto diário neste número</label><input id="dTt" type="number" min="1" max="999" value="${c.teto}"></div>
       <div><label for="dTq">Toque máximo (s)</label><input id="dTq" type="number" min="10" max="45" value="${c.toque}"></div>
       <div style="align-self:end"><label style="text-transform:none;margin:0"><input id="dAmd" type="checkbox" style="width:auto" ${c.amd ? 'checked' : ''}> Detectar caixa postal (heurística)</label></div>
+    </div>
+    <div class="card mt" style="background:transparent"><h3 class="mb0">Lista para discar</h3>
+      <p class="peq mut">Suba um CSV (ou cole do Excel) com <b>nome, empresa e telefone</b>. A ordem das colunas não importa; sem cabeçalho, eu acho a coluna do telefone. Números repetidos ou que já estão na base são ignorados.</p>
+      <textarea id="dCsv" placeholder="nome;empresa;telefone&#10;Maria Souza;Transportes Alfa;(11) 98888-7777"></textarea>
+      <div class="row mt"><input type="file" id="dArq" accept=".csv,.txt,text/csv" style="max-width:260px"><button class="btn p" id="dImp">Importar lista</button><button class="btn s" id="dMod">Baixar modelo</button></div>
+      <p id="dImpR" class="peq mut"></p>
+      ${lista ? `<label style="text-transform:none"><input id="dSo" type="checkbox" style="width:auto" checked> Discar só a lista "${esc(lista)}" (${nLista} contato(s))</label>` : ''}
     </div>
     <div id="dAviso" class="mt"></div>
     <label class="mt" style="text-transform:none"><input id="dOk" type="checkbox" style="width:auto"> Confirmo que a lista tem base legal, respeita o Não Me Perturbe e que eu mesmo inicio cada sessão.</label>
@@ -534,8 +542,41 @@ function vDiscador(m) {
   $('sSair').onclick = () => DIAL.sair();
   $('dIni').onclick = async () => { if (!$('dOk').checked) return toast('Marque a confirmação antes de iniciar.'); salvaParams(); try { await DIAL.iniciar(); } catch (e) { toast(e.message); } };
   $('dPar').onclick = () => DIAL.parar('Discagem parada.');
+  $('dArq').onchange = async e => { const f = e.target.files[0]; if (f) $('dCsv').value = await f.text(); };
+  $('dMod').onclick = () => E.baixarCSV('modelo-lista-discador.csv', [{ nome: 'Maria Souza (exemplo)', empresa: 'Transportes Alfa (exemplo)', telefone: '(11) 98888-7777' }]);
+  $('dImp').onclick = () => importarListaDial();
+  if ($('dSo')) $('dSo').onchange = desenhaDial;
   $('dDes').onclick = () => DIAL.desligar();
   desenhaDial();
+}
+const LISTA_K = 'coach:dial:lista';
+function telBR(t) { const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : esc(t || ''); }
+async function importarListaDial() {
+  const out = $('dImpR'), txt = $('dCsv').value.replace(/^\uFEFF/, '').trim();
+  if (!txt) { out.textContent = 'Cole a lista ou escolha o arquivo.'; return; }
+  let linhas = E.lerCSV(txt);
+  const temCab = linhas.length && Object.keys(linhas[0]).some(k => /tel|fone|cel|numero|whats|nome|empresa|razao/.test(k));
+  if (!temCab) { // sem cabeçalho: a coluna com 10+ dígitos é o telefone; das outras, a primeira é o nome e a segunda a empresa
+    const brutas = E.lerCSV('a;b;c;d;e;f;g;h\n' + txt.replace(/,/g, txt.includes(';') ? ',' : ';')).map(o => Object.values(o));
+    linhas = brutas.map(v => { const i = v.findIndex(x => String(x).replace(/\D/g, '').length >= 10); const resto = v.filter((x, j) => j !== i && String(x).trim()); return { nome: resto[0] || '', empresa: resto[1] || '', telefone: i >= 0 ? v[i] : '' }; });
+  }
+  const pega = (l, re) => { const k = Object.keys(l).find(k => re.test(k)); return k ? String(l[k]).trim() : ''; };
+  const jaTem = new Set(S.d.C.map(c => E.telNorm(c.telefone)).filter(Boolean)), vistos = new Set();
+  const agora = new Date(), nomeLista = `Lista ${agora.toLocaleDateString('pt-BR', TZ).slice(0, 5)} ${agora.toLocaleTimeString('pt-BR', TZ).slice(0, 5)}`;
+  let semTel = 0, dup = 0; const reg = [];
+  for (const l of linhas) {
+    const tel = pega(l, /^(telefone|tel|fone|celular|cel|numero|whatsapp|whats|phone|telefone_\w+)$/) || pega(l, /tel|fone|cel|numero|whats|phone/);
+    const d = String(tel).replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '').replace(/^0+/, '');
+    if (d.length < 10 || d.length > 11) { semTel++; continue; }
+    const n = E.telNorm(d); if (jaTem.has(n) || vistos.has(n)) { dup++; continue; } vistos.add(n);
+    reg.push({ nome: pega(l, /^(nome|contato|nome_contato|responsavel|lead)$/) || pega(l, /nome|contato/) || null, empresa_nome: pega(l, /^(empresa|empresa_nome|razao_social|companhia|conta|nome_empresa)$/) || pega(l, /empresa|razao|company|conta/) || null, telefone: d, origem: nomeLista, entrada_base: agora.toISOString().slice(0, 10) });
+  }
+  if (!reg.length) { out.innerHTML = `<span class="erro">Nenhum número válido para importar.${semTel ? ` ${semTel} sem telefone válido.` : ''}${dup ? ` ${dup} repetido(s).` : ''}</span>`; return; }
+  out.textContent = 'Importando…';
+  for (let i = 0; i < reg.length; i += 500) { const { error } = await sb.from('contatos').insert(reg.slice(i, i + 500)); if (error) { out.innerHTML = `<span class="erro">Erro: ${esc(error.message)}</span>`; return; } }
+  localStorage.setItem(LISTA_K, nomeLista);
+  await carregar(); toast(`${reg.length} contato(s) na lista "${nomeLista}".`);
+  ir('discador'); setTimeout(() => { if ($('dImpR')) $('dImpR').textContent = `${reg.length} importado(s)${semTel ? `; ${semTel} sem telefone válido` : ''}${dup ? `; ${dup} repetido(s) ignorado(s)` : ''}.`; }, 300);
 }
 function desenhaDial() {
   if (!$('dSt')) return;
@@ -544,7 +585,12 @@ function desenhaDial() {
   $('dAviso').innerHTML = c.linhas > 5 ? `<div class="dica">Com ${c.linhas} linhas, quando duas pessoas atendem juntas uma delas cai (abandono). Comece com 3 a 5 e suba olhando a taxa de atendimento.</div>` : '';
   $('dLin').innerHTML = st.linhas.map(l => `<div class="linha"><b>${esc(l.lead.c.nome || l.num)}</b><div class="st ${l.estado === 'conectado' ? 'humano' : l.estado}">${RES_TXT[l.estado] || l.estado}</div></div>`).join('') || '<span class="mut peq">Nenhuma linha ativa.</span>';
   const v = st.emConversa;
-  $('dConv').innerHTML = v ? `<div class="evid fato"><b>Em conversa: ${esc(v.lead.c.nome || '')}</b> ${v.lead.c.empresa_nome ? '· ' + esc(v.lead.c.empresa_nome) : ''} ${v.lead.c.cargo ? '· ' + esc(v.lead.c.cargo) : ''}<div class="meta">${esc(v.lead.c.origem || '')} · ${esc(v.num)}. Abra o Coach Radar para o motivo da ligação.</div></div>` : '';
+  $('dConv').innerHTML = v ? `<div class="atendeu" role="status" aria-live="assertive"><div class="peq" style="letter-spacing:.08em;text-transform:uppercase;color:#7CFFB2">Atendeu · em conversa com você</div>
+    <div style="font:700 34px/1.15 'Barlow Condensed',sans-serif;margin-top:6px">${esc(v.lead.c.empresa_nome || 'Empresa não informada')}</div>
+    <div style="font-size:20px;margin-top:4px">${esc(v.lead.c.nome || 'Contato sem nome')}${v.lead.c.cargo ? ' · ' + esc(v.lead.c.cargo) : ''}</div>
+    <div style="font:600 26px/1.2 'Barlow',sans-serif;margin-top:6px;color:#9CC0FF">${telBR(v.lead.c.telefone)}</div></div>` : '';
+  if (v && desenhaDial.ult !== v) { desenhaDial.ult = v; $('dConv').scrollIntoView({ behavior: 'smooth', block: 'center' }); } if (!v) desenhaDial.ult = null;
+  document.title = v ? `☎ ${v.lead.c.empresa_nome || v.lead.c.nome || 'Atendeu'} · Coach-SDR` : 'Coach-SDR 2.0 Premium';
   $('dCont').innerHTML = `<table><tbody><tr><th>Discagens</th><td>${nf(k.total)} de ${nf(c.teto)} (teto)</td></tr><tr><th>Atendidas por humano</th><td>${nf(k.humanos)}</td></tr><tr><th>Curtas</th><td>${pct(pc)} ${pc >= 0.85 && k.total >= 50 ? '<span class="erro" style="display:inline">perto do critério de abuso</span>' : ''}</td></tr><tr><th>Abandonos</th><td>${nf(k.abandonos)}</td></tr></tbody></table>`;
   $('dLog').innerHTML = st.log.map(x => `<div>${x.quando.toLocaleTimeString('pt-BR', TZ).slice(0, 5)} · ${esc(x.nome)} · ${RES_TXT[x.resultado] || x.resultado}${x.abandono ? ' · abandono' : ''}</div>`).join('') || '<span class="mut">Nada ainda.</span>';
 }

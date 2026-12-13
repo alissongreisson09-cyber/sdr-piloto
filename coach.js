@@ -50,7 +50,7 @@ function menu() {
   const g = S.mem?.papel === 'gestor';
   $('menu').innerHTML = MODS.map(([k, t, grp, rt]) => {
     if (k === 'performance' && S.visao === 'sdr') return '';
-    if (k === 'admin' && S.visao !== 'admin') return '';
+    if ((k === 'admin' || k === 'discador') && S.visao !== 'admin') return '';
     const h = grp && grp.startsWith('grp:') ? `<div class="grp">${grp.slice(4)}</div>` : '';
     return h + `<button type="button" data-m="${k}" class="${S.mod === k ? 'on' : ''}" ${S.mod === k ? 'aria-current="page"' : ''}>${t}${rt ? `<span class="rt ${rt === 'demo' ? 'demo' : ''}">${rt === 'demo' ? 'Demo' : rt}</span>` : ''}</button>`;
   }).join('');
@@ -58,7 +58,7 @@ function menu() {
 }
 function ir(m) {
   if (m === 'performance' && S.visao === 'sdr') m = 'inicio';
-  if (m === 'admin' && S.visao !== 'admin') m = 'inicio';
+  if ((m === 'admin' || m === 'discador') && S.visao !== 'admin') m = 'inicio';
   S.mod = m; history.replaceState(null, '', '#' + m); menu();
   $('titulo').textContent = MODS.find(x => x[0] === m)[1]; $('sub').textContent = SUB[m];
   $('nav').classList.remove('aberto');

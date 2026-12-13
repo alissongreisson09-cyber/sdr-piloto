@@ -42,7 +42,7 @@ export function decideAMD(amostras, passoMs = 50) {
   return null; // ainda decidindo
 }
 
-export function criarDiscador({ sb, proximos, aoMudar, toast }) {
+export function criarDiscador({ sb, proximos, aoMudar, toast, aoRegistrar }) {
   const st = { ua: null, registrado: false, rodando: false, linhas: [], emConversa: null, mic: null, fila: [], log: [], erro: '' };
   const muda = () => aoMudar && aoMudar(st);
 
@@ -76,7 +76,9 @@ export function criarDiscador({ sb, proximos, aoMudar, toast }) {
     if (curta) c.curtas++; if (resultado === 'humano') c.humanos++; if (l.abandono) c.abandonos++;
     salvaCont(c);
     st.log.unshift({ nome: l.lead.c.nome || l.num, resultado, abandono: !!l.abandono, quando: new Date() }); st.log = st.log.slice(0, 40);
-    sb.from('tentativas').insert({ contato_id: l.lead.c.id || null, quando: new Date(l.inicio).toISOString(), canal: 'telefone', origem: l.lead.c.origem || null, segmento: l.lead.c.segmento || null, resultado, conversa_util: false }).then(({ error }) => { if (error) toast('Não salvei a tentativa: ' + error.message); });
+    const reg = { contato_id: l.lead.c.id || null, quando: new Date(l.inicio).toISOString(), canal: 'telefone', origem: l.lead.c.origem || null, segmento: l.lead.c.segmento || null, resultado, conversa_util: false };
+    aoRegistrar && aoRegistrar(reg);
+    sb.from('tentativas').insert(reg).then(({ error }) => { if (error) toast('Não salvei a tentativa: ' + error.message); });
   }
 
   function fimLinha(l, resultado) {
@@ -96,6 +98,7 @@ export function criarDiscador({ sb, proximos, aoMudar, toast }) {
       l.abandono = true; try { l.sessao.terminate(); } catch { } return;
     }
     st.emConversa = l; l.estado = 'conectado'; l.trilha.enabled = true; l.audio.muted = false;
+    try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.15); } catch { } // bipe curto: alguém atendeu
     // passa só quem atendeu: encerra todas as outras linhas
     for (const o of [...st.linhas]) if (o !== l && !o.fim && o.estado !== 'analisando') { // quem já atendeu termina a análise: caixa postal desliga; humano vira abandono inevitável
       o.cancelada = true; try { o.sessao.terminate(); } catch { } }

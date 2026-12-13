@@ -1,8 +1,9 @@
 // Coach-SDR 2.0 Premium · plataforma web (SDR, gestor e administrador).
-// Módulos: Fila (Connect), Radar, Recovery, Performance, Academy, Revenue, Discador (demonstração) e Administração.
+// Módulos: Fila (Connect), Radar, Recovery, Performance, Academy, Revenue, Discador (piloto via ramal SIP) e Administração.
 // Dados no Supabase com RLS por empresa; IA pela Edge Function "coach-ia" (chave só no servidor).
 import { sb } from './lib/sb.js';
 import * as E from './lib/estat.js';
+import { criarDiscador } from './discador.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,13 +18,13 @@ const SELO = { demo: '<span class="selo demo">Demonstração</span>', pend: '<sp
 const S = { eu: null, mem: null, time: [], emp: null, visao: 'sdr', mod: 'inicio', d: {} };
 const MODS = [
   ['inicio', 'Início', 'grp:Operação'], ['fila', 'Fila inteligente', '', 'Connect'], ['radar', 'Coach Radar', ''], ['recovery', 'Coach Recovery', ''],
-  ['discador', 'Smart Dialer', '', 'demo'], ['academy', 'Coach Academy', 'grp:Desenvolvimento'], ['performance', 'Coach Performance', 'grp:Gestão'],
+  ['discador', 'Smart Dialer', '', 'Piloto'], ['academy', 'Coach Academy', 'grp:Desenvolvimento'], ['performance', 'Coach Performance', 'grp:Gestão'],
   ['revenue', 'Coach Revenue', ''], ['admin', 'Administração', 'grp:Conta']
 ];
 const SUB = {
   inicio: 'Seu dia em um lugar: fila, briefing, resgate e treino.', fila: 'Importe leads e tentativas; a fila ordena pela chance de atendimento, com justificativa e regras.',
   radar: 'Briefing do lead com evidências: URL, data, trecho e confiança. Fato separado de hipótese.', recovery: 'Perdidos, no-shows e sem resposta: dor em aberto, impedimento e como retomar.',
-  discador: 'Discador, triagem e caixa postal com IA: demonstração com dados sintéticos; telefonia real é integração pendente.', academy: 'Roleplay por voz com comprador simulado, montado a partir dos seus erros reais.',
+  discador: 'Discador paralelo pelo seu ramal SIP: passa para você só quem atendeu, com freio da Anatel. Piloto, ainda não testado em ligação real.', academy: 'Roleplay por voz com comprador simulado, montado a partir dos seus erros reais.',
   performance: 'Funil por SDR, origem, horário e idade da base, sempre com o tamanho da amostra.', revenue: 'Receita esperada por tentativa e discagem paralela, separando heurística de probabilidade calibrada.',
   admin: 'Critérios de qualificação, regras de contato, opt-out e limites do plano grátis.'
 };
@@ -493,53 +494,59 @@ function rankingER() {
   return `<div class="tbl"><table><thead><tr><th>Lead</th><th>P(C) agora</th><th>E(R)</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.c.nome)}<div class="mut peq">${esc(x.c.origem || '')}</div></td><td>${pct(x.pr.p)}</td><td><b>${brl(x.eR)}</b></td></tr>`).join('')}</tbody></table></div><p class="peq mut">P(S|C) ${pct(tx.pS.p)} e P(V|S,C) ${pct(tx.pV.p)} da empresa (sem segmentação por lead ainda). Ordena; não promete receita.</p>`;
 }
 
-// ---------------- Smart Dialer / AI Reception / AI Voicemail (Demonstração) ----------------
-let DEMO = null;
+// ---------------- Smart Dialer (piloto real via ramal SIP/WSS) ----------------
+let DIAL = null;
+const RES_TXT = { tocando: 'tocando…', analisando: 'atendeu · analisando', conectado: 'conectado com você', humano: 'humano', caixa_postal: 'caixa postal', ocupado: 'ocupado', invalido: 'número inválido', sem_resposta: 'sem resposta' };
 function vDiscador(m) {
+  const leads = () => { const f = fila(400); if (f.foraHorario) throw new Error(`Fora do horário de contato (${f.R.horaIni}h às ${f.R.horaFim}h, dias úteis). Nada foi discado.`); return f.lista.filter(x => x.c.telefone); };
+  DIAL ||= criarDiscador({ sb, proximos: leads, toast, aoMudar: () => { if (S.mod === 'discador') desenhaDial(); } });
+  const c = DIAL.cfg();
   m.innerHTML = `
-  <div class="card dest"><div class="row"><h2 class="mb0">Smart Dialer</h2>${SELO.demo}<span class="mut peq">Dados sintéticos. Nenhuma ligação é feita.</span></div>
-    <p class="peq">Telefonia real exige SIP trunk pago, por isso não está ligada. Esta tela mostra como o discador vai se comportar: linhas paralelas limitadas à capacidade, classificação do desfecho, triagem com motivo legítimo e caixa postal liberando o SDR.</p>
-    <div class="grid g4"><div><label for="dN">Linhas</label><input id="dN" type="number" min="1" max="5" value="3"></div><div><label for="dP">p de conexão por linha %</label><input id="dP" type="number" step="0.5" value="8"></div><div><label for="dA">SDRs livres</label><input id="dA" type="number" min="1" value="1"></div><div style="align-self:end"><button class="btn p" id="dGo">Simular lote</button></div></div>
-    <div class="dial mt" id="dLin"></div><div id="dRes" class="mt"></div></div>
-  <div class="grid g2 mt">
-    <div class="card"><div class="row"><h2 class="mb0">AI Reception · triagem</h2>${SELO.demo}</div>
-      <p class="peq">Quando cai em assistente ou secretária, a IA apresenta nome, empresa e o motivo legítimo do Radar. Nunca finge assunto interno, retorno combinado ou vínculo; respeita a recusa e só transfere para SDR disponível.</p>
-      <div class="evid fato"><b>Exemplo (ilustrativo)</b><q>Boa tarde, aqui é a Ana, da Distribuidora Aurora. Estou ligando para o diretor de operações sobre roteirização de entregas: vi que vocês abriram um novo centro de distribuição. Ele pode falar dois minutos, ou prefere que eu ligue em outro horário?</q><div class="meta">Motivo vem do Coach Radar (fato com fonte). Se a recepção recusar: registra e não insiste.</div></div></div>
-    <div class="card"><div class="row"><h2 class="mb0">AI Voicemail · caixa postal</h2>${SELO.demo}</div>
-      <p class="peq">Caixa postal detectada libera o SDR na hora e registra o desfecho. Próxima ação sugerida: retorno programado em outro horário de maior conexão, canal autorizado (e-mail com opt-in) ou pausa. Recado gravado só onde for permitido. Caixa postal não prova recusa.</p>
-      <p class="peq mut">Voicemail drop é referência de ferramentas dos EUA; a eficácia no Brasil não foi comprovada.</p></div>
+  <div class="card dest"><div class="row"><h2 class="mb0">Smart Dialer</h2><span class="selo pend">Piloto</span><span class="mut peq">Liga de verdade, pelo seu ramal. Ainda não testado em ligação real.</span></div>
+    <p class="peq">Disca várias linhas ao mesmo tempo na ordem da fila inteligente, detecta quem atendeu e conecta só essa pessoa com você. As outras linhas são encerradas e o lead volta para a fila. Opt-out, horário e limites de tentativas da empresa continuam valendo.</p>
+    <div class="grid g4">
+      <div><label for="dLn">Linhas simultâneas</label><input id="dLn" type="number" min="1" max="20" value="${c.linhas}"></div>
+      <div><label for="dTt">Teto diário neste número</label><input id="dTt" type="number" min="1" max="999" value="${c.teto}"></div>
+      <div><label for="dTq">Toque máximo (s)</label><input id="dTq" type="number" min="10" max="45" value="${c.toque}"></div>
+      <div style="align-self:end"><label style="text-transform:none;margin:0"><input id="dAmd" type="checkbox" style="width:auto" ${c.amd ? 'checked' : ''}> Detectar caixa postal (heurística)</label></div>
+    </div>
+    <div id="dAviso" class="mt"></div>
+    <label class="mt" style="text-transform:none"><input id="dOk" type="checkbox" style="width:auto"> Confirmo que a lista tem base legal, respeita o Não Me Perturbe e que eu mesmo inicio cada sessão.</label>
+    <div class="row mt"><button class="btn p" id="dIni">Iniciar discagem</button><button class="btn" id="dPar">Parar</button><button class="btn s" id="dDes">Desligar conversa</button></div>
+    <div id="dSt" class="mt peq"></div>
+    <div class="dial mt" id="dLin"></div>
+    <div id="dConv" class="mt"></div>
   </div>
   <div class="grid g2 mt">
-    <div class="card"><h2>Checagem da regra Anatel <span class="selo ok">funcional</span></h2>
-      <p class="peq">Despacho Decisório nº 100/2026 (em vigor desde 12/11/2026, segundo a imprensa especializada): uso abusivo = mais de 1.000 chamadas/dia num número, ou 10.000 somando os números do usuário, com 85% ou mais de chamadas curtas (≤6 s, não completadas ou caixa postal). Confira o texto oficial.</p>
-      <div class="grid g3"><div><label for="nT">Tentativas/dia</label><input id="nT" type="number" value="450"></div><div><label for="nN">Números usados</label><input id="nN" type="number" min="1" value="1"></div><div><label for="nC">% curtas</label><input id="nC" type="number" value="80"></div></div><div id="nR" class="mt"></div>
-      <p class="peq mut">O Coach-SDR nunca rotaciona números para contornar bloqueio.</p></div>
-    <div class="card"><div class="row"><h2 class="mb0">Arquitetura da telefonia</h2>${SELO.pend}</div>
-      <ol class="peq"><li><b>Opção A · 3C Plus via API</b>: campanhas, eventos de chamada, gravação autorizada. Pendente: contrato, documentação da API, acesso ao áudio e aos eventos.</li>
-      <li><b>Opção B · Asterisk ou FreeSWITCH + SIP trunk + WebRTC</b>: discador próprio no navegador (sequencial, depois paralelo), AMD para caixa postal, limite de chamadas simultâneas pela capacidade.</li>
-      <li>Eventos (tocando, humano, caixa postal, URA, ocupado, inválido) entram na tabela <code>tentativas</code> e alimentam a fila em tempo real.</li>
-      <li>Nenhuma campanha real é iniciada automaticamente; exige revisão humana, base legal e opt-out.</li></ol></div>
+    <div class="card"><h2>Ramal SIP (WebSocket seguro)</h2>
+      <p class="peq mut">Fica salvo só neste aparelho. Padrão: Nvoip. Use um ramal por SDR.</p>
+      <div class="grid g2"><div><label for="sR">Ramal</label><input id="sR" value="${esc(c.ramal)}" autocomplete="username"></div><div><label for="sS">Senha SIP</label><input id="sS" type="password" value="${esc(c.senha)}" autocomplete="current-password"></div>
+      <div><label for="sW">Servidor WSS</label><input id="sW" value="${esc(c.wss)}"></div><div><label for="sD">Domínio SIP</label><input id="sD" value="${esc(c.dominio)}"></div>
+      <div><label for="sP">Prefixo de discagem (opcional)</label><input id="sP" value="${esc(c.prefixo)}" placeholder="vazio"></div></div>
+      <div class="row mt"><button class="btn p" id="sSal">Salvar e conectar</button><button class="btn" id="sSair">Desconectar</button></div></div>
+    <div class="card"><h2>Hoje neste número</h2><div id="dCont"></div>
+      <p class="peq mut">Anatel (MP 1.396/2026): bloqueio de 15 dias quando um número passa de 1.000 ligações no dia com 85% ou mais curtas (não atendidas, caixa postal ou até 6 s). O discador para sozinho no teto. Ele nunca troca de número para contornar bloqueio.</p>
+      <h2 class="mt">Últimas tentativas</h2><div id="dLog" class="peq"></div></div>
   </div>`;
-  $('dGo').onclick = simularLote;
-  const an = () => { const t = +$('nT').value, n = Math.max(1, +$('nN').value), c = +$('nC').value; const porN = t / n; const risco = c >= 85 && (porN > 1000 || t > 10000);
-    $('nR').innerHTML = risco ? `<div class="erro">Risco de bloqueio: ${nf(Math.round(porN))} por número/dia com ${c}% curtas. Melhore a lista e a cadência; espalhar em mais números não resolve (o limite soma ${nf(t)}).</div>` : `<span class="selo ok">Dentro do limite</span> <span class="peq">${nf(Math.round(porN))} por número/dia · ${c}% curtas.</span>`; };
-  ['nT', 'nN', 'nC'].forEach(i => $(i).oninput = an); an();
+  const salvaParams = () => DIAL.salvarCfg({ linhas: Math.max(1, Math.min(20, +$('dLn').value || 1)), teto: Math.max(1, Math.min(999, +$('dTt').value || 1)), toque: Math.max(10, Math.min(45, +$('dTq').value || 25)), amd: $('dAmd').checked });
+  ['dLn', 'dTt', 'dTq', 'dAmd'].forEach(i => $(i).onchange = () => { salvaParams(); desenhaDial(); });
+  $('sSal').onclick = async () => { DIAL.salvarCfg({ ramal: $('sR').value.trim(), senha: $('sS').value, wss: $('sW').value.trim(), dominio: $('sD').value.trim(), prefixo: $('sP').value.trim() }); try { await DIAL.registrar(); toast('Ramal conectado.'); } catch (e) { toast(e.message); } desenhaDial(); };
+  $('sSair').onclick = () => DIAL.sair();
+  $('dIni').onclick = async () => { if (!$('dOk').checked) return toast('Marque a confirmação antes de iniciar.'); salvaParams(); try { await DIAL.iniciar(); } catch (e) { toast(e.message); } };
+  $('dPar').onclick = () => DIAL.parar('Discagem parada.');
+  $('dDes').onclick = () => DIAL.desligar();
+  desenhaDial();
 }
-function simularLote() {
-  const n = Math.max(1, Math.min(5, +$('dN').value || 1)), p = (+$('dP').value || 0) / 100, a = Math.max(1, +$('dA').value || 1);
-  const nomes = ['Carla (fictícia)', 'Diego (fictício)', 'Elisa (fictícia)', 'Fábio (fictício)', 'Helena (fictícia)'];
-  const lin = Array.from({ length: n }, (_, i) => ({ nome: nomes[i], st: 'tocando' }));
-  const draw = () => $('dLin').innerHTML = lin.map(l => `<div class="linha"><b>${l.nome}</b><div class="st ${l.st}">${{ tocando: 'tocando…', humano: 'humano · conectado', caixa_postal: 'caixa postal', ura: 'URA', assistente: 'assistente virtual', ocupado: 'ocupado', invalido: 'número inválido', sem_resposta: 'sem resposta', encerrada: 'encerrada (SDR ocupado)' }[l.st]}</div></div>`).join('');
-  draw(); $('dRes').innerHTML = '<span class="carreg">Simulando…</span>';
-  setTimeout(() => {
-    let conect = 0;
-    lin.forEach(l => { const r = Math.random(); l.st = r < p ? 'humano' : r < p + 0.3 ? 'caixa_postal' : r < p + 0.38 ? 'assistente' : r < p + 0.43 ? 'ura' : r < p + 0.5 ? 'ocupado' : r < p + 0.55 ? 'invalido' : 'sem_resposta'; });
-    lin.forEach(l => { if (l.st === 'humano') { conect++; if (conect > a) l.st = 'encerrada'; } });
-    draw();
-    const ab = lin.filter(l => l.st === 'encerrada').length, cp = lin.filter(l => l.st === 'caixa_postal').length, as = lin.filter(l => l.st === 'assistente').length;
-    $('dRes').innerHTML = `<div class="dica">${conect ? `<b>${Math.min(conect, a)} conexão(ões) humana(s)</b> passada(s) ao SDR; as outras linhas foram encerradas.` : 'Nenhuma conexão humana neste lote.'} ${ab ? `<div class="erro" style="margin-top:6px">${ab} pessoa(s) atenderam sem SDR livre: chamada abandonada. É por isso que o número de linhas é limitado pela capacidade.</div>` : ''}
-      ${cp ? `<br>AI Voicemail: ${cp} caixa(s) postal(is) registrada(s); próxima ação sugerida: retorno no melhor horário medido.` : ''}${as ? `<br>AI Reception: ${as} triagem(ns) com motivo legítimo apresentado.` : ''}<br><span class="selo demo">Demonstração</span> resultados aleatórios com p=${pct(p)}.</div>`;
-  }, 1400);
+function desenhaDial() {
+  if (!$('dSt')) return;
+  const st = DIAL.st, c = DIAL.cfg(), k = DIAL.cont(), pc = k.total ? k.curtas / k.total : 0;
+  $('dSt').innerHTML = `${st.registrado ? '<span class="selo ok">Ramal conectado</span>' : '<span class="selo pend">Ramal desconectado</span>'} ${st.rodando ? '<b>Discando</b>' : 'Parado'} · fila: ${st.fila.length} lead(s)${st.erro ? ` <span class="erro" style="display:inline">${esc(st.erro)}</span>` : ''}`;
+  $('dAviso').innerHTML = c.linhas > 5 ? `<div class="dica">Com ${c.linhas} linhas, quando duas pessoas atendem juntas uma delas cai (abandono). Comece com 3 a 5 e suba olhando a taxa de atendimento.</div>` : '';
+  $('dLin').innerHTML = st.linhas.map(l => `<div class="linha"><b>${esc(l.lead.c.nome || l.num)}</b><div class="st ${l.estado === 'conectado' ? 'humano' : l.estado}">${RES_TXT[l.estado] || l.estado}</div></div>`).join('') || '<span class="mut peq">Nenhuma linha ativa.</span>';
+  const v = st.emConversa;
+  $('dConv').innerHTML = v ? `<div class="evid fato"><b>Em conversa: ${esc(v.lead.c.nome || '')}</b> ${v.lead.c.empresa_nome ? '· ' + esc(v.lead.c.empresa_nome) : ''} ${v.lead.c.cargo ? '· ' + esc(v.lead.c.cargo) : ''}<div class="meta">${esc(v.lead.c.origem || '')} · ${esc(v.num)}. Abra o Coach Radar para o motivo da ligação.</div></div>` : '';
+  $('dCont').innerHTML = `<table><tbody><tr><th>Discagens</th><td>${nf(k.total)} de ${nf(c.teto)} (teto)</td></tr><tr><th>Atendidas por humano</th><td>${nf(k.humanos)}</td></tr><tr><th>Curtas</th><td>${pct(pc)} ${pc >= 0.85 && k.total >= 50 ? '<span class="erro" style="display:inline">perto do critério de abuso</span>' : ''}</td></tr><tr><th>Abandonos</th><td>${nf(k.abandonos)}</td></tr></tbody></table>`;
+  $('dLog').innerHTML = st.log.map(x => `<div>${x.quando.toLocaleTimeString('pt-BR', TZ).slice(0, 5)} · ${esc(x.nome)} · ${RES_TXT[x.resultado] || x.resultado}${x.abandono ? ' · abandono' : ''}</div>`).join('') || '<span class="mut">Nada ainda.</span>';
 }
 
 // ---------------- Administração ----------------

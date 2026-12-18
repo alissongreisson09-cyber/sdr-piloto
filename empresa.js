@@ -14,6 +14,8 @@ export const CAMPOS = [
   ['extra', 'Outras orientações para o copiloto', 'Tom de voz, palavras a evitar, próximos passos padrão.']
 ];
 let eu = null, mem = null, emp = null, time = [];
+const GESTAO = ['gestor', 'admin']; // admin tem tudo do gestor (migração P0)
+const PAPEL = { sdr: 'SDR', gestor: 'gestor', admin: 'administrador' };
 const abrir = () => $('emp').classList.remove('hidden');
 const fechar = () => $('emp').classList.add('hidden');
 $('emp').addEventListener('click', e => { if (e.target.id === 'emp' && mem) fechar(); });
@@ -28,7 +30,7 @@ async function carregar() {
   }
   window.nomesSdr = Object.fromEntries(time.map(t => [t.user_id, t.nome || (t.email || '').split('@')[0]]));
   $('bEmp').textContent = emp ? emp.nome : 'Empresa';
-  const f = $('fSdr'), gestor = mem && mem.papel === 'gestor';
+  const f = $('fSdr'), gestor = mem && GESTAO.includes(mem.papel);
   f.classList.toggle('hidden', !gestor || time.length < 2);
   if (gestor) f.innerHTML = '<option value="">Todo o time</option>' + time.map(t => `<option value="${t.user_id}">${esc(t.user_id === eu.id ? 'Minhas ligações' : window.nomesSdr[t.user_id])}</option>`).join('');
 }
@@ -41,7 +43,7 @@ function telaSemEmpresa(erro) {
     <label>Tenho um código de empresa</label>
     <div class="row"><input id="eCod" placeholder="Ex.: 7F3A9C21" value="${esc(cod)}" style="flex:1;text-transform:uppercase"><button class="btn p" id="eEntrar">Entrar no time</button></div>
     <div class="sep"></div>
-    <label>Ou crie a empresa (você será o gestor)</label>
+    <label>Ou crie a empresa (você será o gestor; quem entra pelo código entra como SDR)</label>
     <div class="row"><input id="eNova" placeholder="Nome da empresa" style="flex:1"><button class="btn" id="eCriar">Criar empresa</button></div>
     <div class="er" id="eEr">${esc(erro || '')}</div>`;
   $('eEntrar').onclick = () => agir(async () => {
@@ -61,12 +63,13 @@ async function agir(fn) {
 }
 
 function telaEmpresa() {
-  const g = mem.papel === 'gestor', p = emp.perfil || {};
+  const g = GESTAO.includes(mem.papel), p = emp.perfil || {};
   const link = `${location.origin}${location.pathname}?criar=1&empresa=${emp.codigo}`;
   $('eT').textContent = emp.nome;
-  $('eB').innerHTML = `<p class="sub">Você é ${g ? '<b>gestor</b>' : '<b>SDR</b>'} desta empresa.${g ? '' : ' Só o gestor edita o perfil.'}</p>
-    ${g ? `<label>Convide o time: mande o código ou o link</label>
-    <div class="row"><span class="cod">${esc(emp.codigo)}</span><button class="btn" id="eCop">Copiar link de convite</button></div>` : ''}
+  $('eB').innerHTML = `<p class="sub">Você é <b>${PAPEL[mem.papel] || 'SDR'}</b> desta empresa.${g ? '' : ' Só o gestor ou o administrador edita o perfil.'}</p>
+    ${g ? `<label>Convide o time</label>
+    <p class="sub">Para convidar com o papel certo (SDR, gestor ou administrador), use <a href="coach.html#equipe">Time e convites</a> na plataforma. O código abaixo continua valendo, mas quem entra por ele entra sempre como SDR.</p>
+    <div class="row"><span class="cod">${esc(emp.codigo)}</span><button class="btn" id="eCop">Copiar link com código (entra como SDR)</button></div>` : ''}
     <div class="sep"></div><b>Perfil da empresa</b><p class="sub">O copiloto e o feedback usam isso para falar da sua empresa.</p>
     ${g ? `<div class="ia"><b>Preencher com IA</b><p class="sub">Cole o site e conte a empresa do seu jeito (o que vende, para quem, como agenda, cases, objeções, de onde vêm os leads). A IA rascunha os campos e pergunta o que faltar. Revise e salve.</p>
     <input id="iaSite" placeholder="Site da empresa (opcional), ex.: https://suaempresa.com.br">
@@ -76,7 +79,7 @@ function telaEmpresa() {
     ${CAMPOS.map(([k, t, ph]) => `<label>${t}</label><textarea data-k="${k}" placeholder="${esc(ph)}" ${g ? '' : 'readonly'}>${esc(p[k] || '')}</textarea>`).join('')}
     ${g ? `<div class="row"><button class="btn p" id="eSalvar">Salvar perfil</button></div>` : ''}
     <div class="er" id="eEr"></div>
-    ${g ? `<div class="sep"></div><b>Time (${time.length})</b>${time.map(t => `<div class="tm"><span>${esc(window.nomesSdr[t.user_id])} <small>${esc(t.email || '')} · ${t.papel}</small></span>${t.user_id !== eu.id ? `<button class="btn d" data-tira="${t.user_id}">Remover</button>` : ''}</div>`).join('')}` : ''}
+    ${g ? `<div class="sep"></div><b>Time (${time.length})</b> <a class="sub" href="coach.html#equipe">mudar papéis e convites</a>${time.map(t => `<div class="tm"><span>${esc(window.nomesSdr[t.user_id])} <small>${esc(t.email || '')} · ${PAPEL[t.papel] || t.papel}</small></span>${t.user_id !== eu.id && (mem.papel === 'admin' || t.papel !== 'admin') ? `<button class="btn d" data-tira="${t.user_id}">Remover</button>` : ''}</div>`).join('')}` : ''}
     <div class="row"><button class="btn" id="eFechar">Fechar</button></div>`;
   $('eFechar').onclick = fechar;
   if (!g) return;
@@ -99,8 +102,12 @@ function telaEmpresa() {
     $('eEr').textContent = '';
   });
   document.querySelectorAll('[data-tira]').forEach(b => b.onclick = () => {
-    if (!confirm('Remover esta pessoa do time? As ligações dela continuam com ela.')) return;
-    agir(async () => { const { error } = await sb.from('membros').delete().eq('user_id', b.dataset.tira); if (error) throw error; });
+    if (!confirm('Remover esta pessoa do time? As ligações dela continuam com ela; os leads atribuídos ficam sem responsável.')) return;
+    agir(async () => {
+      const r = await sb.rpc('remover_membro', { p_user: b.dataset.tira });
+      if (r.error && /Could not find the function|PGRST202/i.test(r.error.message)) { const { error } = await sb.from('membros').delete().eq('user_id', b.dataset.tira); if (error) throw error; return; } // antes da migração P0
+      if (r.error) throw r.error;
+    });
   });
 }
 

@@ -154,3 +154,25 @@ details.more[open] summary span::after{content:"fechar ▴"}
 .empbox .ia{background:#0F1A33;border:1px solid #1F6BFF55;border-radius:12px;padding:12px 14px;margin:8px 0}
 .empbox .ia input{margin:6px 0}
 .empbox .iaq{color:#cfe0ff;font-size:13px;margin:8px 0 0 18px;padding:0}
+/* Upload de gravação pelo site: botão, dica, arrastar-e-soltar e barra de etapas */
+#bUp.up{margin-bottom:4px;display:flex;align-items:center;justify-content:center;transition:filter .15s}
+.uphint{color:var(--mut);font-size:12px;margin:0 2px 12px;line-height:1.35}
+aside.drop{outline:2px dashed var(--or);outline-offset:-6px;background:#0F1A33;transition:background .15s}
+.etp ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.etp li{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;min-width:0;transition:color .2s}
+.etp li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etp li i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ln);flex:none;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.etp li.on{color:#eceef1;font-weight:600}
+.etp li.on i{border-color:var(--or)}
+.etp li.on i::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--or);animation:blink 1s infinite}
+.etp li.ok{color:#c9cdd3}
+.etp li.ok i{background:var(--ok);border-color:var(--ok)}
+.etp li.ok i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.etp li b{color:#8FBCFF;font-weight:600}
+.pbar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.pbar b{display:block;height:100%;background:var(--or);border-radius:4px;transition:width .2s ease-out}
+.pbar.ind b{opacity:.7}
+.etx{color:var(--mut);font-size:13px}
+.etx .prog{margin-right:4px;color:#8FBCFF}
+@media (max-width:700px){.etp ol{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.etp li.on i::after{animation:none}.pbar b{transition:none}}

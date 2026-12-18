@@ -69,7 +69,7 @@ function week() {
 }
 
 function meta(c) {
-  if (c.status === 'processando') return `${c.arquivo ? `${IC.clipe}<span class="fn">${esc(c.arquivo)}</span> · ` : ''}<span class="prog">${esc(ETAPAS[c.etapa] || 'Enviando…')}</span>`;
+  if (c.status === 'processando') return `${c.arquivo ? `${IC.clipe}<span class="fn">${esc(c.arquivo)}</span> · ` : ''}<span class="prog">${esc(ETAPAS[c.etapa] || 'Enviando…')}${c.etapa === 'enviando' && c._pct != null ? ' ' + c._pct + '%' : ''}</span>`;
   if (c.status === 'ao_vivo' || c.status === 'finalizando') return `${dia(c.inicio)} · ${hora(c.inicio)} · <span class="prog">${c.status === 'ao_vivo' ? 'em andamento' : 'finalizando…'}</span>`;
   const a = agendouDe(c);
   const tag = c.status === 'concluida' && typeof a === 'boolean' ? `<span class="tag ${a ? 'ag' : 'na'}">${a ? 'agendou' : 'não agendou'}</span>` : '';
@@ -193,6 +193,24 @@ Próximos passos: ${esc(lst(a.proximos_passos))}</div>` : ''}
   </div></details>`;
 }
 
+// Barra de etapas do upload pelo site: preparar áudio → enviar → transcrever → feedback.
+const PASSOS = [['decodificando', 'Preparar áudio'], ['enviando', 'Enviar'], ['transcrevendo', 'Transcrever'], ['feedback', 'Feedback']];
+function etapasHtml(c) {
+  const i = Math.max(0, PASSOS.findIndex(p => p[0] === c.etapa)), pct = c._pct ?? (api.local(c.id) || {}).pct;
+  const nota = i < 2 ? 'Deixe esta aba aberta até o envio terminar.' : 'O arquivo já está no servidor: pode fechar a aba, o feedback aparece aqui quando ficar pronto.';
+  return `<div class="box2 etp" id="etp" data-id="${esc(c.id)}" role="status" aria-live="polite">
+    <ol>${PASSOS.map(([k, l], j) => `<li class="${j < i ? 'ok' : j === i ? 'on' : ''}"><i></i><span>${l}${k === 'enviando' && j === i && pct != null ? ` <b id="etpPct">${pct}%</b>` : ''}</span></li>`).join('')}</ol>
+    <div class="pbar${i === 1 && pct != null ? '' : ' ind'}"><b id="etpBar" style="width:${i === 1 && pct != null ? pct : Math.round((i + .5) / PASSOS.length * 100)}%"></b></div>
+    <div class="etx"><span class="prog">${esc(ETAPAS[c.etapa] || 'Enviando…')}</span> Uma ligação de alguns minutos leva cerca de 1 a 2 minutos. ${nota}</div></div>`;
+}
+api.on('progresso', (id, etapa, pct) => {
+  const c = all.find(x => x.id === id); if (c) { c.etapa = etapa; c._pct = pct; }
+  const el = $('etp'); if (!el || el.dataset.id !== id || etapa !== 'enviando' || pct == null) return;
+  if ($('etpPct')) $('etpPct').textContent = pct + '%'; else { renderedSig = ''; render(); return; }
+  if ($('etpBar')) $('etpBar').style.width = pct + '%';
+  const m = $('list').querySelector(`.it[data-id="${CSS.escape(id)}"] .prog`); if (m) m.textContent = `Enviando… ${pct}%`;
+});
+
 async function detail(c) {
   const sig = c ? JSON.stringify([c.status, c.etapa, c.erro, c.titulo, c.agendou, c.agendouManual, !!c.feedback, (c.chatIA || []).length, (c.falas || []).length, JSON.stringify(c.voz || null)]) : '';
   if (c && c.id === renderedId && sig === renderedSig) return;
@@ -203,6 +221,7 @@ async function detail(c) {
   const f = c.feedback, nota = f ? num(f.nota_geral) : null;
   const sub = `${data(c.inicio)} às ${hora(c.inicio)}${c.duracao ? ' · ' + fmt(c.duracao) : ''}${nota != null ? ` · nota ${br(nota)}/10` : ''}`;
   const head = `<h1>${c.exemplo ? '<span class="ex">EXEMPLO</span>' : ''}${esc(c.titulo)}</h1><div class="sub">${c.origem === 'upload' ? IC.clipe + esc(c.arquivo || '') + ' · ' : ''}${sub}</div>`;
+  if (c.status === 'processando' && c.origem === 'upload') { $('det').innerHTML = head + etapasHtml(c); return; }
   if (c.status === 'processando' || c.status === 'ao_vivo' || c.status === 'finalizando') {
     const txt = c.status === 'processando' ? `${ETAPAS[c.etapa] || 'Enviando…'} Uma ligação de alguns minutos leva cerca de 1 a 2 minutos. Pode deixar esta aba aberta e usar o Chrome normalmente.` : 'Ligação em andamento. O feedback aparece aqui quando ela terminar.';
     $('det').innerHTML = head + `<div class="box2"><span class="prog">${esc(txt)}</span></div>`; return;
@@ -251,7 +270,7 @@ async function detail(c) {
   }
   const busy = async (b, fn) => { const t = b.innerHTML; b.disabled = true; try { await fn(); } catch (e) { toast(e.message, 5000); } finally { b.disabled = false; b.innerHTML = t; } };
   if ($('bRec')) $('bRec').onclick = () => busy($('bRec'), async () => { const n = await api.call('rec:download', id); toast("Gravação baixada."); });
-  if ($('bFb')) $('bFb').onclick = () => busy($('bFb'), async () => { if (!c.feedback) $('bFb').textContent = 'Gerando feedback…'; await api.call('calls:feedbackFile', id); toast('Feedback salvo em Downloads › Coach-SDR.'); if (!c.feedback) load(); });
+  if ($('bFb')) $('bFb').onclick = () => busy($('bFb'), async () => { if (!c.feedback) $('bFb').textContent = 'Gerando feedback…'; await api.call('calls:feedbackFile', id); toast('Feedback baixado (arquivo .md na pasta Downloads).'); if (!c.feedback) load(); });
   if ($('bCl')) $('bCl').onclick = () => busy($('bCl'), async () => { await navigator.clipboard.writeText(await api.call('calls:closer', id)); toast('Resumo copiado. É só colar no CRM ou mandar pro closer.'); });
   if ($('aS')) { $('aS').onclick = () => setAg(id, true); $('aN').onclick = () => setAg(id, false); }
   if ($('cF')) $('cF').onsubmit = async e => {
@@ -291,18 +310,28 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').c
 
 // ---------- Analisar gravação ----------
 if ($('bUp')) $('bUp').onclick = () => { anexarEm = null; $('file').value = ''; $('file').click(); };
-if ($('file')) $('file').onchange = async () => {
-  const f = $('file').files[0]; if (!f) return;
+if ($('file')) $('file').onchange = () => enviarArquivo($('file').files[0]);
+async function enviarArquivo(f) {
+  if (!f) return;
+  if ($('bUp')) $('bUp').disabled = true;
   try {
     if (anexarEm) { await api.call('calls:attach', anexarEm, f); current = anexarEm; }
     else { current = await api.call('calls:upload', f); }
     history.replaceState(null, '', '?id=' + encodeURIComponent(current)); await load();
-  } catch (e) { toast(e.message, 5000); }
-  anexarEm = null;
-};
+  } catch (e) { toast(e.message, 6000); }
+  anexarEm = null; if ($('bUp')) $('bUp').disabled = false;
+}
+// Arrastar e soltar a gravação na coluna da esquerda
+if ($('side') && $('bUp')) {
+  const side = $('side'); let n = 0;
+  side.addEventListener('dragenter', e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); n++; side.classList.add('drop'); });
+  side.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  side.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; side.classList.remove('drop'); } });
+  side.addEventListener('drop', e => { e.preventDefault(); n = 0; side.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) { anexarEm = null; enviarArquivo(f); } });
+}
 async function retry(id) {
   const c = all.find(x => x.id === id);
-  if (c && c.precisaArquivo) { anexarEm = id; $('file').value = ''; $('file').click(); return; }
+  if (c && (c.precisaArquivo || (c.origem === 'upload' && !c.gravacaoNuvem && !(c.falas || []).length))) { anexarEm = id; $('file').value = ''; $('file').click(); return; }
   if (c && c.origem !== 'upload') { // ligação ao vivo: gera resumo e feedback de novo a partir da transcrição
     toast('Gerando resumo e feedback de novo…', 60000);
     try { await api.call('calls:regenerate', id); toast(c.feedback ? 'Pronto.' : 'Pronto. Confira o feedback abaixo.'); } catch (e) { toast(e.message, 5000); }

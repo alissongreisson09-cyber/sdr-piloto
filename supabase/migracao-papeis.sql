@@ -637,8 +637,9 @@ COMMIT;
 -- 12. ADMINISTRADOR — ESCOLHA UM E-MAIL E RODE SEPARADAMENTE (depois do COMMIT acima).
 --     Torna administrador o gestor atual da empresa do Alisson. Descomente UMA das linhas.
 -- =====================================================================================
--- UPDATE public.membros SET papel = 'admin' WHERE user_id = (SELECT id FROM auth.users WHERE lower(email) = 'alisson.lima@growthmachine.com.br');
--- UPDATE public.membros SET papel = 'admin' WHERE user_id = (SELECT id FROM auth.users WHERE lower(email) = 'alissondagrowth0908@gmail.com');
+--     Conta escolhida pelo Alisson em 2026-12-18: alissongreisson09@gmail.com
+--     A conta precisa já ter entrado no app (existir em auth.users e em membros).
+-- UPDATE public.membros SET papel = 'admin' WHERE user_id = (SELECT id FROM auth.users WHERE lower(email) = 'alissongreisson09@gmail.com');
 -- Conferir:
 -- SELECT m.papel, u.email, e.nome FROM public.membros m JOIN auth.users u ON u.id = m.user_id JOIN public.empresas e ON e.id = m.empresa_id ORDER BY e.nome, m.papel;
 
